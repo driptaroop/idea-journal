@@ -105,3 +105,7 @@ Review agent edits on [Changes](http://127.0.0.1:8080/changes). Previewing a gro
 - `npm run prototype` starts the design prototype on port 5173. Its data and demo account are independent of the owner installation.
 
 See the [contribution guide](CONTRIBUTING.md), [architecture decisions](docs/adr/), [security policy](SECURITY.md) and [release checklist](docs/publishing.md).
+
+## License
+
+Idea Journal is licensed under the [GNU Affero General Public License, version 3 only](LICENSE) (`AGPL-3.0-only`). Third-party software, fonts, artwork and development tools retain their respective licenses.

@@ -91,6 +91,9 @@ jobs:
           npm run contract:go
           npm run app:build
           node scripts/build.mjs ${{ matrix.target }}
+      - name: Include the project license in the release
+        if: matrix.target == 'linux-amd64'
+        run: cp LICENSE build/release/LICENSE
       - name: Test Go packages
         working-directory: backend
         run: |
@@ -149,5 +152,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" idea-journal-* SHA256SUMS \
+          gh release create "$GITHUB_REF_NAME" idea-journal-* SHA256SUMS LICENSE \
             --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes

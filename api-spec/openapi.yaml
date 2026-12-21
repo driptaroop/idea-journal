@@ -1,6 +1,9 @@
 openapi: 3.1.0
 info:
   title: Idea Journal
+  license:
+    name: GNU Affero General Public License v3.0 only
+    identifier: AGPL-3.0-only
   version: 1.0.0
   description: Private single-owner library. Read and write permissions are independent. Session writes require
     X-CSRF-Token. If-Match is a quoted revision. PATCH preserves omitted fields and replaces supplied lists.

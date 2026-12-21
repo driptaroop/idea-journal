@@ -1,5 +1,6 @@
 {
   "name": "idea-journal",
+  "license": "AGPL-3.0-only",
   "private": true,
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
