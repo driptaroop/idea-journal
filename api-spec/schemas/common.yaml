@@ -1,0 +1,171 @@
+Revision:
+  type: integer
+  minimum: 1
+  description: Increases on each successful edit. Send the quoted number as If-Match.
+Name:
+  type: string
+  minLength: 1
+  maxLength: 240
+  pattern: \S
+Url:
+  type: string
+  format: uri
+  pattern: ^https?://
+Markdown:
+  type: string
+  description: Markdown text. Raw HTML is not supported.
+Status:
+  type: string
+  enum:
+  - initial
+  - exploring
+  - shortlisted
+  - committed
+  - built
+  - shelved
+  - rejected
+Purpose:
+  type: string
+  enum:
+  - business
+  - personal
+  - learning
+  - community
+Priority:
+  type: string
+  enum:
+  - low
+  - medium
+  - high
+  - urgent
+Assessment:
+  type: string
+  enum:
+  - supports
+  - contradicts
+  - neutral
+  - inconclusive
+Permission:
+  type: string
+  enum:
+  - read
+  - append
+  - write
+  - delete
+  - permanent_delete
+  - export
+  - import
+Score:
+  type: integer
+  minimum: 1
+  maximum: 5
+Scores:
+  type: object
+  additionalProperties: false
+  properties:
+    interest:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Score
+      - type: 'null'
+    severity:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Score
+      - type: 'null'
+    feasibility:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Score
+      - type: 'null'
+    impact:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Score
+      - type: 'null'
+    confidence:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Score
+      - type: 'null'
+    effort:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Score
+      - type: 'null'
+FieldError:
+  type: object
+  additionalProperties: false
+  required:
+  - field
+  - reason
+  properties:
+    field:
+      type: string
+    reason:
+      type: string
+Problem:
+  type: object
+  additionalProperties: false
+  required:
+  - title
+  - status
+  - detail
+  properties:
+    type:
+      type: string
+      format: uri
+    title:
+      type: string
+    status:
+      type: integer
+      minimum: 400
+      maximum: 599
+    detail:
+      type: string
+    errors:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/FieldError
+    currentRevision:
+      $ref: ../schemas/common.yaml#/Revision
+    resource:
+      type: string
+      format: uri
+Source:
+  type: object
+  additionalProperties: false
+  properties:
+    url:
+      $ref: ../schemas/common.yaml#/Url
+    quote:
+      type: string
+      minLength: 1
+    name:
+      $ref: ../schemas/common.yaml#/Name
+  anyOf:
+  - required:
+    - url
+  - required:
+    - quote
+  - required:
+    - name
+Ids:
+  type: array
+  items:
+    type: string
+    format: uuid
+  uniqueItems: true
+Purposes:
+  type: array
+  items:
+    $ref: ../schemas/common.yaml#/Purpose
+  uniqueItems: true
+Actor:
+  type: object
+  additionalProperties: false
+  required:
+  - kind
+  - name
+  properties:
+    kind:
+      type: string
+      enum:
+      - owner
+      - agent
+    name:
+      $ref: ../schemas/common.yaml#/Name

@@ -1,0 +1,126 @@
+exports:
+  post:
+    tags:
+    - transfer
+    operationId: exportData
+    summary: Export portable data and optional attachments
+    x-agent-permissions-any-of:
+    - export
+    description: Never include authentication secrets or sessions. Retain historical actor names.
+    parameters:
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/transfer.yaml#/ExportOptions
+    responses:
+      '200':
+        description: OK
+        content:
+          application/zip:
+            schema:
+              type: string
+              format: binary
+          text/csv:
+            schema:
+              type: string
+              format: binary
+          text/markdown:
+            schema:
+              type: string
+              format: binary
+          application/json:
+            schema:
+              $ref: ../schemas/transfer.yaml#/PortableLibrary
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+imports:
+  post:
+    tags:
+    - transfer
+    operationId: previewImport
+    summary: Preview import without committing data
+    x-agent-permissions-any-of:
+    - import
+    description: Match UUIDs, report missing references and potential conflicts. ZIP includes attached files. Send up to 128 MiB. Previews expire after 30 minutes.
+    parameters:
+    - $ref: ../parameters/common.yaml#/Key
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            $ref: ../schemas/transfer.yaml#/ImportFile
+    responses:
+      '201':
+        description: Created
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/transfer.yaml#/Preview
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+imports-id-commit:
+  parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  post:
+    tags:
+    - transfer
+    operationId: commitImport
+    summary: Apply previewed resolutions
+    x-agent-permissions-any-of:
+    - import
+    description: Never silently overwrite. Require a resolution for each conflict. Reject stale previews. Map
+      copied IDs and attachment links together. Preserve installation credentials.
+    parameters:
+    - $ref: ../parameters/common.yaml#/Key
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/transfer.yaml#/ImportOptions
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/transfer.yaml#/ImportResult
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default

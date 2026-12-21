@@ -1,0 +1,339 @@
+openapi: 3.1.0
+info:
+  title: Idea Journal
+  version: 1.0.0
+  description: Private single-owner library. Read and write permissions are independent. Session writes require
+    X-CSRF-Token. If-Match is a quoted revision. PATCH preserves omitted fields and replaces supplied lists.
+    Timestamps are UTC. All examples are fictional.
+servers:
+- url: /api/v1
+security:
+- ownerSession: []
+- agentToken: []
+tags:
+- name: ideas
+  description: Capture, search, compare and change the status of Ideas.
+- name: activity
+  description: Review agent updates and acknowledge only the changes you saw.
+- name: research
+  description: Manage findings, sections, templates and search demand over time.
+- name: library
+  description: Organize tags, saved views, Alternatives and relationships.
+- name: attachments
+  description: Add files, links and mockups to Ideas or findings.
+- name: transfer
+  description: Export the library or preview and commit an import.
+- name: access
+  description: Set up the owner, manage browser sessions and issue agent tokens.
+paths:
+  /setup:
+    $ref: paths/access.yaml#/setup
+  /session:
+    $ref: paths/access.yaml#/session
+  /tokens:
+    $ref: paths/access.yaml#/tokens
+  /tokens/{id}:
+    $ref: paths/access.yaml#/tokens-id
+  /ideas:
+    $ref: paths/ideas.yaml#/ideas
+  /ideas/random:
+    $ref: paths/ideas.yaml#/ideas-random
+  /ideas/compare:
+    $ref: paths/ideas.yaml#/ideas-compare
+  /ideas/bulk/edit:
+    $ref: paths/ideas.yaml#/ideas-bulk-edit
+  /ideas/bulk/trash:
+    $ref: paths/ideas.yaml#/ideas-bulk-trash
+  /ideas/bulk/restore:
+    $ref: paths/ideas.yaml#/ideas-bulk-restore
+  /ideas/{ideaId}:
+    $ref: paths/ideas.yaml#/ideas-ideaId
+  /ideas/{ideaId}/position:
+    $ref: paths/ideas.yaml#/ideas-ideaId-position
+  /ideas/{ideaId}/status:
+    $ref: paths/ideas.yaml#/ideas-ideaId-status
+  /ideas/{ideaId}/history:
+    $ref: paths/ideas.yaml#/ideas-ideaId-history
+  /ideas/{ideaId}/restore:
+    $ref: paths/ideas.yaml#/ideas-ideaId-restore
+  /ideas/{ideaId}/permanent:
+    $ref: paths/ideas.yaml#/ideas-ideaId-permanent
+  /tags:
+    $ref: paths/library.yaml#/tags
+  /tags/{id}:
+    $ref: paths/library.yaml#/tags-id
+  /tags/{id}/merge:
+    $ref: paths/library.yaml#/tags-id-merge
+  /views:
+    $ref: paths/library.yaml#/views
+  /views/{id}:
+    $ref: paths/library.yaml#/views-id
+  /alternatives:
+    $ref: paths/library.yaml#/alternatives
+  /alternatives/{id}:
+    $ref: paths/library.yaml#/alternatives-id
+  /ideas/{ideaId}/competition:
+    $ref: paths/library.yaml#/ideas-ideaId-competition
+  /ideas/{ideaId}/competition/{id}:
+    $ref: paths/library.yaml#/ideas-ideaId-competition-id
+  /ideas/{ideaId}/relationships:
+    $ref: paths/library.yaml#/ideas-ideaId-relationships
+  /ideas/{ideaId}/relationships/{id}:
+    $ref: paths/library.yaml#/ideas-ideaId-relationships-id
+  /templates:
+    $ref: paths/research.yaml#/templates
+  /templates/{id}:
+    $ref: paths/research.yaml#/templates-id
+  /ideas/{ideaId}/sections:
+    $ref: paths/research.yaml#/ideas-ideaId-sections
+  /ideas/{ideaId}/sections/{id}:
+    $ref: paths/research.yaml#/ideas-ideaId-sections-id
+  /ideas/{ideaId}/sections/{id}/apply-template:
+    $ref: paths/research.yaml#/ideas-ideaId-sections-id-apply-template
+  /ideas/{ideaId}/findings:
+    $ref: paths/research.yaml#/ideas-ideaId-findings
+  /ideas/{ideaId}/findings/{id}:
+    $ref: paths/research.yaml#/ideas-ideaId-findings-id
+  /ideas/{ideaId}/demand:
+    $ref: paths/research.yaml#/ideas-ideaId-demand
+  /ideas/{ideaId}/demand/{id}:
+    $ref: paths/research.yaml#/ideas-ideaId-demand-id
+  /ideas/{ideaId}/attachments:
+    $ref: paths/attachments.yaml#/ideas-ideaId-attachments
+  /ideas/{ideaId}/attachments/links:
+    $ref: paths/attachments.yaml#/ideas-ideaId-attachments-links
+  /ideas/{ideaId}/attachments/{id}:
+    $ref: paths/attachments.yaml#/ideas-ideaId-attachments-id
+  /ideas/{ideaId}/attachments/{id}/content:
+    $ref: paths/attachments.yaml#/ideas-ideaId-attachments-id-content
+  /activity/summary:
+    $ref: paths/activity.yaml#/summary
+  /activity:
+    $ref: paths/activity.yaml#/activity
+  /updates:
+    $ref: paths/activity.yaml#/updates
+  /ideas/{ideaId}/seen:
+    $ref: paths/activity.yaml#/ideas-ideaId-seen
+  /exports:
+    $ref: paths/transfer.yaml#/exports
+  /imports:
+    $ref: paths/transfer.yaml#/imports
+  /imports/{id}/commit:
+    $ref: paths/transfer.yaml#/imports-id-commit
+components:
+  securitySchemes:
+    ownerSession:
+      type: apiKey
+      name: idea_journal_session
+      in: cookie
+    agentToken:
+      type: http
+      scheme: bearer
+      description: Owner-issued revocable API token. Each operation lists permitted scopes.
+  schemas:
+    Revision:
+      $ref: schemas/common.yaml#/Revision
+    Name:
+      $ref: schemas/common.yaml#/Name
+    Url:
+      $ref: schemas/common.yaml#/Url
+    Markdown:
+      $ref: schemas/common.yaml#/Markdown
+    Status:
+      $ref: schemas/common.yaml#/Status
+    Purpose:
+      $ref: schemas/common.yaml#/Purpose
+    Priority:
+      $ref: schemas/common.yaml#/Priority
+    Assessment:
+      $ref: schemas/common.yaml#/Assessment
+    Permission:
+      $ref: schemas/common.yaml#/Permission
+    Score:
+      $ref: schemas/common.yaml#/Score
+    Scores:
+      $ref: schemas/common.yaml#/Scores
+    FieldError:
+      $ref: schemas/common.yaml#/FieldError
+    Problem:
+      $ref: schemas/common.yaml#/Problem
+    Source:
+      $ref: schemas/common.yaml#/Source
+    Ids:
+      $ref: schemas/common.yaml#/Ids
+    Purposes:
+      $ref: schemas/common.yaml#/Purposes
+    Actor:
+      $ref: schemas/common.yaml#/Actor
+    Credentials:
+      $ref: schemas/access.yaml#/Credentials
+    Session:
+      $ref: schemas/access.yaml#/Session
+    SetupState:
+      $ref: schemas/access.yaml#/SetupState
+    IssueToken:
+      $ref: schemas/access.yaml#/IssueToken
+    AgentToken:
+      $ref: schemas/access.yaml#/AgentToken
+    IssuedToken:
+      $ref: schemas/access.yaml#/IssuedToken
+    NewTag:
+      $ref: schemas/library.yaml#/NewTag
+    EditTag:
+      $ref: schemas/library.yaml#/EditTag
+    Tag:
+      $ref: schemas/library.yaml#/Tag
+    MergeTags:
+      $ref: schemas/library.yaml#/MergeTags
+    Filters:
+      $ref: schemas/library.yaml#/Filters
+    NewView:
+      $ref: schemas/library.yaml#/NewView
+    EditView:
+      $ref: schemas/library.yaml#/EditView
+    SavedView:
+      $ref: schemas/library.yaml#/SavedView
+    NewRelationship:
+      $ref: schemas/library.yaml#/NewRelationship
+    Relationship:
+      $ref: schemas/library.yaml#/Relationship
+    NewAlternative:
+      $ref: schemas/library.yaml#/NewAlternative
+    EditAlternative:
+      $ref: schemas/library.yaml#/EditAlternative
+    Alternative:
+      $ref: schemas/library.yaml#/Alternative
+    LinkAlternative:
+      $ref: schemas/library.yaml#/LinkAlternative
+    EditCompetition:
+      $ref: schemas/library.yaml#/EditCompetition
+    CompetitionEntry:
+      $ref: schemas/library.yaml#/CompetitionEntry
+    Topic:
+      $ref: schemas/research.yaml#/Topic
+    NewTemplate:
+      $ref: schemas/research.yaml#/NewTemplate
+    EditTemplate:
+      $ref: schemas/research.yaml#/EditTemplate
+    SectionTemplate:
+      $ref: schemas/research.yaml#/SectionTemplate
+    ApplyTemplate:
+      $ref: schemas/research.yaml#/ApplyTemplate
+    Metric:
+      $ref: schemas/research.yaml#/Metric
+    NewSection:
+      $ref: schemas/research.yaml#/NewSection
+    EditSection:
+      $ref: schemas/research.yaml#/EditSection
+    Section:
+      $ref: schemas/research.yaml#/Section
+    NewFinding:
+      $ref: schemas/research.yaml#/NewFinding
+    EditFinding:
+      $ref: schemas/research.yaml#/EditFinding
+    Finding:
+      $ref: schemas/research.yaml#/Finding
+    DemandPair:
+      $ref: schemas/research.yaml#/DemandPair
+    NewObservation:
+      $ref: schemas/research.yaml#/NewObservation
+    EditObservation:
+      $ref: schemas/research.yaml#/EditObservation
+    Observation:
+      $ref: schemas/research.yaml#/Observation
+    NewLink:
+      $ref: schemas/research.yaml#/NewLink
+    Upload:
+      $ref: schemas/research.yaml#/Upload
+    EditAttachment:
+      $ref: schemas/research.yaml#/EditAttachment
+    Attachment:
+      $ref: schemas/research.yaml#/Attachment
+    IdeaIcon:
+      $ref: schemas/ideas.yaml#/IdeaIcon
+    NewIdea:
+      $ref: schemas/ideas.yaml#/NewIdea
+    Implementation:
+      $ref: schemas/ideas.yaml#/Implementation
+    ActivitySummary:
+      $ref: schemas/ideas.yaml#/ActivitySummary
+    ResearchTasks:
+      $ref: schemas/ideas.yaml#/ResearchTasks
+    EditIdea:
+      $ref: schemas/ideas.yaml#/EditIdea
+    Match:
+      $ref: schemas/ideas.yaml#/Match
+    IdeaSummary:
+      $ref: schemas/ideas.yaml#/IdeaSummary
+    Idea:
+      $ref: schemas/ideas.yaml#/Idea
+    MoveIdea:
+      $ref: schemas/ideas.yaml#/MoveIdea
+    ChangeStatus:
+      $ref: schemas/ideas.yaml#/ChangeStatus
+    Decision:
+      $ref: schemas/ideas.yaml#/Decision
+    Target:
+      $ref: schemas/ideas.yaml#/Target
+    Targets:
+      $ref: schemas/ideas.yaml#/Targets
+    BulkEdit:
+      $ref: schemas/ideas.yaml#/BulkEdit
+    BulkTrash:
+      $ref: schemas/ideas.yaml#/BulkTrash
+    BulkRestore:
+      $ref: schemas/ideas.yaml#/BulkRestore
+    BulkResult:
+      $ref: schemas/ideas.yaml#/BulkResult
+    Activity:
+      $ref: schemas/ideas.yaml#/Activity
+    UpdateGroup:
+      $ref: schemas/ideas.yaml#/UpdateGroup
+    SeenThrough:
+      $ref: schemas/ideas.yaml#/SeenThrough
+    PortableLibrary:
+      $ref: schemas/transfer.yaml#/PortableLibrary
+    ExportOptions:
+      $ref: schemas/transfer.yaml#/ExportOptions
+    ImportFile:
+      $ref: schemas/transfer.yaml#/ImportFile
+    ImportRow:
+      $ref: schemas/transfer.yaml#/ImportRow
+    Preview:
+      $ref: schemas/transfer.yaml#/Preview
+    Resolution:
+      $ref: schemas/transfer.yaml#/Resolution
+    ImportOptions:
+      $ref: schemas/transfer.yaml#/ImportOptions
+    ImportResult:
+      $ref: schemas/transfer.yaml#/ImportResult
+    AgentTokenPage:
+      $ref: schemas/pages.yaml#/AgentTokenPage
+    IdeaSummaryPage:
+      $ref: schemas/pages.yaml#/IdeaSummaryPage
+    DecisionPage:
+      $ref: schemas/pages.yaml#/DecisionPage
+    TagPage:
+      $ref: schemas/pages.yaml#/TagPage
+    SavedViewPage:
+      $ref: schemas/pages.yaml#/SavedViewPage
+    AlternativePage:
+      $ref: schemas/pages.yaml#/AlternativePage
+    CompetitionEntryPage:
+      $ref: schemas/pages.yaml#/CompetitionEntryPage
+    RelationshipPage:
+      $ref: schemas/pages.yaml#/RelationshipPage
+    SectionTemplatePage:
+      $ref: schemas/pages.yaml#/SectionTemplatePage
+    SectionPage:
+      $ref: schemas/pages.yaml#/SectionPage
+    FindingPage:
+      $ref: schemas/pages.yaml#/FindingPage
+    ObservationPage:
+      $ref: schemas/pages.yaml#/ObservationPage
+    AttachmentPage:
+      $ref: schemas/pages.yaml#/AttachmentPage
+    ActivityPage:
+      $ref: schemas/pages.yaml#/ActivityPage
+    UpdateGroupPage:
+      $ref: schemas/pages.yaml#/UpdateGroupPage

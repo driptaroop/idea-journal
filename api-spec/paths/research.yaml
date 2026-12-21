@@ -1,0 +1,774 @@
+templates:
+  get:
+    tags:
+    - research
+    operationId: listTemplates
+    summary: List Templates
+    x-agent-permissions-any-of:
+    - read
+    parameters:
+    - $ref: ../parameters/common.yaml#/Page
+    - $ref: ../parameters/common.yaml#/Size
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/pages.yaml#/SectionTemplatePage
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+  post:
+    tags:
+    - research
+    operationId: createTemplate
+    summary: Create Template
+    x-agent-permissions-any-of:
+    - write
+    description: Edits never propagate automatically.
+    parameters:
+    - $ref: ../parameters/common.yaml#/Key
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/research.yaml#/NewTemplate
+    responses:
+      '201':
+        description: Created
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/research.yaml#/SectionTemplate
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+templates-id:
+  parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  get:
+    tags:
+    - research
+    operationId: getTemplate
+    summary: Get Template
+    x-agent-permissions-any-of:
+    - read
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/research.yaml#/SectionTemplate
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      default:
+        $ref: ../responses.yaml#/default
+  patch:
+    tags:
+    - research
+    operationId: updateTemplate
+    summary: Update Template
+    x-agent-permissions-any-of:
+    - write
+    parameters:
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/research.yaml#/EditTemplate
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/research.yaml#/SectionTemplate
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+  delete:
+    tags:
+    - research
+    operationId: deleteTemplate
+    summary: Remove Template
+    x-agent-permissions-any-of:
+    - permanent_delete
+    description: Reject removal of referenced records with 409.
+    parameters:
+    - $ref: ../parameters/common.yaml#/ConfirmPermanent
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    responses:
+      '204':
+        description: Completed
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+ideas-ideaId-sections:
+  parameters:
+  - name: ideaId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  get:
+    tags:
+    - research
+    operationId: listSections
+    summary: List Sections
+    x-agent-permissions-any-of:
+    - read
+    parameters:
+    - $ref: ../parameters/common.yaml#/Page
+    - $ref: ../parameters/common.yaml#/Size
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/pages.yaml#/SectionPage
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+  post:
+    tags:
+    - research
+    operationId: createSection
+    summary: Create Section
+    x-agent-permissions-any-of:
+    - write
+    parameters:
+    - $ref: ../parameters/common.yaml#/Key
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/research.yaml#/NewSection
+    responses:
+      '201':
+        description: Created
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/research.yaml#/Section
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+ideas-ideaId-sections-id:
+  parameters:
+  - name: ideaId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  get:
+    tags:
+    - research
+    operationId: getSection
+    summary: Get Section
+    x-agent-permissions-any-of:
+    - read
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/research.yaml#/Section
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      default:
+        $ref: ../responses.yaml#/default
+  patch:
+    tags:
+    - research
+    operationId: updateSection
+    summary: Update Section
+    x-agent-permissions-any-of:
+    - write
+    parameters:
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/research.yaml#/EditSection
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/research.yaml#/Section
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+  delete:
+    tags:
+    - research
+    operationId: deleteSection
+    summary: Remove Section
+    x-agent-permissions-any-of:
+    - permanent_delete
+    description: Reject removal of referenced records with 409.
+    parameters:
+    - $ref: ../parameters/common.yaml#/ConfirmPermanent
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    responses:
+      '204':
+        description: Completed
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+ideas-ideaId-sections-id-apply-template:
+  parameters:
+  - name: ideaId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  post:
+    tags:
+    - research
+    operationId: applyTemplate
+    summary: Apply a selected template revision
+    x-agent-permissions-any-of:
+    - write
+    description: Preserve existing content and findings. Return 409 on incompatible topic or template revision.
+    parameters:
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/Key
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/research.yaml#/ApplyTemplate
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/research.yaml#/Section
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+ideas-ideaId-findings:
+  parameters:
+  - name: ideaId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  get:
+    tags:
+    - research
+    operationId: listFindings
+    summary: List Findings
+    x-agent-permissions-any-of:
+    - read
+    parameters:
+    - name: sectionId
+      in: query
+      required: false
+      schema:
+        type: string
+        format: uuid
+    - name: assessment
+      in: query
+      required: false
+      schema:
+        $ref: ../schemas/common.yaml#/Assessment
+    - name: pinned
+      in: query
+      required: false
+      schema:
+        type: boolean
+    - $ref: ../parameters/common.yaml#/Page
+    - $ref: ../parameters/common.yaml#/Size
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/pages.yaml#/FindingPage
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+  post:
+    tags:
+    - research
+    operationId: createFinding
+    summary: Create Finding
+    x-agent-permissions-any-of:
+    - append
+    - write
+    parameters:
+    - $ref: ../parameters/common.yaml#/Key
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/research.yaml#/NewFinding
+          examples:
+            backlog:
+              $ref: ../examples/research.yaml#/backlog
+    responses:
+      '201':
+        description: Created
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/research.yaml#/Finding
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+ideas-ideaId-findings-id:
+  parameters:
+  - name: ideaId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  get:
+    tags:
+    - research
+    operationId: getFinding
+    summary: Get Finding
+    x-agent-permissions-any-of:
+    - read
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/research.yaml#/Finding
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      default:
+        $ref: ../responses.yaml#/default
+  patch:
+    tags:
+    - research
+    operationId: updateFinding
+    summary: Update Finding
+    x-agent-permissions-any-of:
+    - write
+    parameters:
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/research.yaml#/EditFinding
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/research.yaml#/Finding
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+  delete:
+    tags:
+    - research
+    operationId: deleteFinding
+    summary: Remove Finding
+    x-agent-permissions-any-of:
+    - permanent_delete
+    description: Reject removal of referenced records with 409.
+    parameters:
+    - $ref: ../parameters/common.yaml#/ConfirmPermanent
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    responses:
+      '204':
+        description: Completed
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+ideas-ideaId-demand:
+  parameters:
+  - name: ideaId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  get:
+    tags:
+    - research
+    operationId: listObservations
+    summary: List Observations
+    x-agent-permissions-any-of:
+    - read
+    parameters:
+    - name: keyword
+      in: query
+      required: false
+      schema:
+        type: string
+    - name: geography
+      in: query
+      required: false
+      schema:
+        type: string
+    - $ref: ../parameters/common.yaml#/Page
+    - $ref: ../parameters/common.yaml#/Size
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/pages.yaml#/ObservationPage
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+  post:
+    tags:
+    - research
+    operationId: createObservation
+    summary: Create Observation
+    x-agent-permissions-any-of:
+    - append
+    - write
+    parameters:
+    - $ref: ../parameters/common.yaml#/Key
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/research.yaml#/NewObservation
+    responses:
+      '201':
+        description: Created
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/research.yaml#/Observation
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+ideas-ideaId-demand-id:
+  parameters:
+  - name: ideaId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  get:
+    tags:
+    - research
+    operationId: getObservation
+    summary: Get Observation
+    x-agent-permissions-any-of:
+    - read
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/research.yaml#/Observation
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      default:
+        $ref: ../responses.yaml#/default
+  patch:
+    tags:
+    - research
+    operationId: updateObservation
+    summary: Update Observation
+    x-agent-permissions-any-of:
+    - write
+    parameters:
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/research.yaml#/EditObservation
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/research.yaml#/Observation
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+  delete:
+    tags:
+    - research
+    operationId: deleteObservation
+    summary: Remove Observation
+    x-agent-permissions-any-of:
+    - permanent_delete
+    description: Reject removal of referenced records with 409.
+    parameters:
+    - $ref: ../parameters/common.yaml#/ConfirmPermanent
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    responses:
+      '204':
+        description: Completed
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default

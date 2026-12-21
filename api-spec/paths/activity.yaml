@@ -1,0 +1,149 @@
+activity:
+  get:
+    tags:
+    - activity
+    operationId: listActivity
+    summary: List activity by time, most recent first
+    x-agent-permissions-any-of:
+    - read
+    parameters:
+    - name: ideaId
+      in: query
+      required: false
+      schema:
+        type: string
+        format: uuid
+    - name: since
+      in: query
+      required: false
+      schema:
+        type: string
+        format: date-time
+    - $ref: ../parameters/common.yaml#/Page
+    - $ref: ../parameters/common.yaml#/Size
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/pages.yaml#/ActivityPage
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+updates:
+  get:
+    tags:
+    - activity
+    operationId: listUpdates
+    summary: Group unseen changes by Idea
+    security:
+    - ownerSession: []
+    description: total counts distinct Ideas and totalEdits counts their unseen edits. Include agent research, competition, scores, substantive edits
+      and new attachments. Exclude tag housekeeping and owner actions.
+    parameters:
+    - $ref: ../parameters/common.yaml#/Page
+    - $ref: ../parameters/common.yaml#/Size
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/pages.yaml#/UpdateGroupPage
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+ideas-ideaId-seen:
+  parameters:
+  - name: ideaId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  post:
+    tags:
+    - activity
+    operationId: acknowledgeUpdates
+    summary: Acknowledge changes through a specific activity
+    security:
+    - ownerSession: []
+    description: Only on opening the Idea. Scoped to this owner across devices, independent of status. Idempotent.
+    parameters:
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/ideas.yaml#/SeenThrough
+          examples:
+            opened:
+              $ref: ../examples/updates.yaml#/opened
+    responses:
+      '204':
+        description: Completed
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+
+summary:
+  get:
+    tags: [activity]
+    operationId: getActivitySummary
+    summary: Get daily activity and current Idea counts by status
+    description: >-
+      Count captures, content edits and moves to Trash as separate events. Include edits to
+      research tasks and implementation plans. Exclude reads, organizational changes,
+      restores and permanent removal. Moving a restored Idea to Trash again counts again.
+      Preserve anonymous daily totals after permanent removal. Return no Idea identifiers or titles.
+    x-agent-permissions-any-of: [read]
+    parameters:
+    - name: days
+      in: query
+      schema:
+        type: integer
+        enum: [7, 14]
+        default: 7
+    - name: timeZone
+      in: query
+      description: IANA time zone for calendar dates, including daylight saving changes.
+      schema:
+        type: string
+        default: UTC
+      example: Asia/Kolkata
+    responses:
+      '200':
+        description: Home charts
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ideas.yaml#/ActivitySummary
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default

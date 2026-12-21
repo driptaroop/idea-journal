@@ -1,0 +1,48 @@
+E401:
+  description: Authentication required
+  content:
+    application/problem+json:
+      schema:
+        $ref: schemas/common.yaml#/Problem
+E403:
+  description: Permission or CSRF check failed
+  content:
+    application/problem+json:
+      schema:
+        $ref: schemas/common.yaml#/Problem
+E404:
+  description: Resource not found
+  content:
+    application/problem+json:
+      schema:
+        $ref: schemas/common.yaml#/Problem
+E409:
+  description: Conflict with current state or idempotency key
+  content:
+    application/problem+json:
+      schema:
+        $ref: schemas/common.yaml#/Problem
+E412:
+  description: Stale revision. Inspect currentRevision and reload before reconciling.
+  content:
+    application/problem+json:
+      schema:
+        $ref: schemas/common.yaml#/Problem
+E422:
+  description: Invalid request
+  content:
+    application/problem+json:
+      schema:
+        $ref: schemas/common.yaml#/Problem
+E428:
+  description: Revision precondition required
+  content:
+    application/problem+json:
+      schema:
+        $ref: schemas/common.yaml#/Problem
+default:
+  description: Unexpected error
+  content:
+    application/problem+json:
+      schema:
+        $ref: schemas/common.yaml#/Problem

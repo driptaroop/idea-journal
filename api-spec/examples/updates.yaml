@@ -1,0 +1,12 @@
+opened:
+  summary: Mark the last update displayed in this Idea as seen
+  value:
+    through: 7ed7b73c-52e5-4db4-b4ac-a85290fb2588
+scheduleReview:
+  summary: Schedule or reschedule a review without changing status
+  value:
+    reviewDate: '2027-01-15'
+clearReview:
+  summary: Remove the scheduled review
+  value:
+    reviewDate: null

@@ -1,0 +1,5 @@
+**
+!Dockerfile
+!scripts/rootfs/data/.keep
+!build/release/idea-journal-linux-amd64
+!build/release/idea-journal-linux-arm64

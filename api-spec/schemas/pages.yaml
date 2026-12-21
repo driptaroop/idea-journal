@@ -1,0 +1,338 @@
+AgentTokenPage:
+  type: object
+  additionalProperties: false
+  required:
+  - items
+  - total
+  - page
+  - size
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/access.yaml#/AgentToken
+    total:
+      type: integer
+      minimum: 0
+    page:
+      type: integer
+      minimum: 1
+    size:
+      type: integer
+      minimum: 1
+IdeaSummaryPage:
+  type: object
+  additionalProperties: false
+  required:
+  - orderRevision
+  - items
+  - total
+  - page
+  - size
+  properties:
+    orderRevision:
+      $ref: ../schemas/common.yaml#/Revision
+    items:
+      type: array
+      items:
+        $ref: ../schemas/ideas.yaml#/IdeaSummary
+    total:
+      type: integer
+      minimum: 0
+    page:
+      type: integer
+      minimum: 1
+    size:
+      type: integer
+      minimum: 1
+DecisionPage:
+  type: object
+  additionalProperties: false
+  required:
+  - items
+  - total
+  - page
+  - size
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/ideas.yaml#/Decision
+    total:
+      type: integer
+      minimum: 0
+    page:
+      type: integer
+      minimum: 1
+    size:
+      type: integer
+      minimum: 1
+TagPage:
+  type: object
+  additionalProperties: false
+  required:
+  - items
+  - total
+  - page
+  - size
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/library.yaml#/Tag
+    total:
+      type: integer
+      minimum: 0
+    page:
+      type: integer
+      minimum: 1
+    size:
+      type: integer
+      minimum: 1
+SavedViewPage:
+  type: object
+  additionalProperties: false
+  required:
+  - items
+  - total
+  - page
+  - size
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/library.yaml#/SavedView
+    total:
+      type: integer
+      minimum: 0
+    page:
+      type: integer
+      minimum: 1
+    size:
+      type: integer
+      minimum: 1
+AlternativePage:
+  type: object
+  additionalProperties: false
+  required:
+  - items
+  - total
+  - page
+  - size
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/library.yaml#/Alternative
+    total:
+      type: integer
+      minimum: 0
+    page:
+      type: integer
+      minimum: 1
+    size:
+      type: integer
+      minimum: 1
+CompetitionEntryPage:
+  type: object
+  additionalProperties: false
+  required:
+  - items
+  - total
+  - page
+  - size
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/library.yaml#/CompetitionEntry
+    total:
+      type: integer
+      minimum: 0
+    page:
+      type: integer
+      minimum: 1
+    size:
+      type: integer
+      minimum: 1
+RelationshipPage:
+  type: object
+  additionalProperties: false
+  required:
+  - items
+  - total
+  - page
+  - size
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/library.yaml#/Relationship
+    total:
+      type: integer
+      minimum: 0
+    page:
+      type: integer
+      minimum: 1
+    size:
+      type: integer
+      minimum: 1
+SectionTemplatePage:
+  type: object
+  additionalProperties: false
+  required:
+  - items
+  - total
+  - page
+  - size
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/research.yaml#/SectionTemplate
+    total:
+      type: integer
+      minimum: 0
+    page:
+      type: integer
+      minimum: 1
+    size:
+      type: integer
+      minimum: 1
+SectionPage:
+  type: object
+  additionalProperties: false
+  required:
+  - items
+  - total
+  - page
+  - size
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/research.yaml#/Section
+    total:
+      type: integer
+      minimum: 0
+    page:
+      type: integer
+      minimum: 1
+    size:
+      type: integer
+      minimum: 1
+FindingPage:
+  type: object
+  additionalProperties: false
+  required:
+  - items
+  - total
+  - page
+  - size
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/research.yaml#/Finding
+    total:
+      type: integer
+      minimum: 0
+    page:
+      type: integer
+      minimum: 1
+    size:
+      type: integer
+      minimum: 1
+ObservationPage:
+  type: object
+  additionalProperties: false
+  required:
+  - items
+  - total
+  - page
+  - size
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/research.yaml#/Observation
+    total:
+      type: integer
+      minimum: 0
+    page:
+      type: integer
+      minimum: 1
+    size:
+      type: integer
+      minimum: 1
+AttachmentPage:
+  type: object
+  additionalProperties: false
+  required:
+  - items
+  - total
+  - page
+  - size
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/research.yaml#/Attachment
+    total:
+      type: integer
+      minimum: 0
+    page:
+      type: integer
+      minimum: 1
+    size:
+      type: integer
+      minimum: 1
+ActivityPage:
+  type: object
+  additionalProperties: false
+  required:
+  - items
+  - total
+  - page
+  - size
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/ideas.yaml#/Activity
+    total:
+      type: integer
+      minimum: 0
+    page:
+      type: integer
+      minimum: 1
+    size:
+      type: integer
+      minimum: 1
+UpdateGroupPage:
+  type: object
+  additionalProperties: false
+  required:
+  - items
+  - total
+  - totalEdits
+  - page
+  - size
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ../schemas/ideas.yaml#/UpdateGroup
+    totalEdits:
+      type: integer
+      minimum: 0
+      description: Number of unseen edits across all pages. Total counts distinct Ideas.
+    total:
+      type: integer
+      minimum: 0
+    page:
+      type: integer
+      minimum: 1
+    size:
+      type: integer
+      minimum: 1

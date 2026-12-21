@@ -1,0 +1,464 @@
+Topic:
+  type: string
+  enum:
+  - evidence_of_demand
+  - user_feedback
+  - pain_point_validation
+  - market_size
+  - search_demand
+  - trends
+  - timing
+  - pitch
+  - pricing
+  - monetization
+  - revenue_potential
+  - operating_costs
+  - technical_feasibility
+  - required_skills
+  - estimated_effort
+  - dependencies
+  - go_to_market
+  - distribution
+  - defensibility
+  - motivation
+  - learning_opportunities
+  - personal_fit
+  - licensing
+  - community_adoption
+  - maintenance_burden
+  - custom
+NewTemplate:
+  type: object
+  additionalProperties: false
+  required:
+  - name
+  - topic
+  properties:
+    name:
+      $ref: ../schemas/common.yaml#/Name
+    topic:
+      $ref: ../schemas/research.yaml#/Topic
+    content:
+      $ref: ../schemas/common.yaml#/Markdown
+EditTemplate:
+  type: object
+  additionalProperties: false
+  properties:
+    name:
+      $ref: ../schemas/common.yaml#/Name
+    topic:
+      $ref: ../schemas/research.yaml#/Topic
+    content:
+      $ref: ../schemas/common.yaml#/Markdown
+  minProperties: 1
+SectionTemplate:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - revision
+  - name
+  - topic
+  properties:
+    id:
+      type: string
+      format: uuid
+    revision:
+      $ref: ../schemas/common.yaml#/Revision
+    name:
+      $ref: ../schemas/common.yaml#/Name
+    topic:
+      $ref: ../schemas/research.yaml#/Topic
+    content:
+      $ref: ../schemas/common.yaml#/Markdown
+ApplyTemplate:
+  type: object
+  additionalProperties: false
+  required:
+  - templateId
+  - templateRevision
+  properties:
+    templateId:
+      type: string
+      format: uuid
+    templateRevision:
+      $ref: ../schemas/common.yaml#/Revision
+Metric:
+  type: object
+  additionalProperties: false
+  required:
+  - label
+  - value
+  - unit
+  properties:
+    label:
+      $ref: ../schemas/common.yaml#/Name
+    value:
+      type: number
+    unit:
+      $ref: ../schemas/common.yaml#/Name
+    period:
+      type: string
+    currency:
+      type: string
+      pattern: ^[A-Z]{3}$
+    asOf:
+      type: string
+      format: date
+    source:
+      $ref: ../schemas/common.yaml#/Source
+  description: Use units and currency to distinguish values. Only compare like units and periods.
+NewSection:
+  type: object
+  additionalProperties: false
+  required:
+  - topic
+  - name
+  properties:
+    name:
+      $ref: ../schemas/common.yaml#/Name
+    topic:
+      $ref: ../schemas/research.yaml#/Topic
+    content:
+      $ref: ../schemas/common.yaml#/Markdown
+    metrics:
+      type: array
+      items:
+        $ref: ../schemas/research.yaml#/Metric
+    templateId:
+      type: string
+      format: uuid
+EditSection:
+  type: object
+  additionalProperties: false
+  properties:
+    name:
+      $ref: ../schemas/common.yaml#/Name
+    content:
+      $ref: ../schemas/common.yaml#/Markdown
+    metrics:
+      type: array
+      items:
+        $ref: ../schemas/research.yaml#/Metric
+  minProperties: 1
+Section:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - revision
+  - ideaId
+  - topic
+  - name
+  properties:
+    id:
+      type: string
+      format: uuid
+    revision:
+      $ref: ../schemas/common.yaml#/Revision
+    ideaId:
+      type: string
+      format: uuid
+    name:
+      $ref: ../schemas/common.yaml#/Name
+    topic:
+      $ref: ../schemas/research.yaml#/Topic
+    content:
+      $ref: ../schemas/common.yaml#/Markdown
+    metrics:
+      type: array
+      items:
+        $ref: ../schemas/research.yaml#/Metric
+    templateId:
+      type: string
+      format: uuid
+    templateRevision:
+      $ref: ../schemas/common.yaml#/Revision
+NewFinding:
+  type: object
+  additionalProperties: false
+  required:
+  - content
+  properties:
+    title:
+      $ref: ../schemas/common.yaml#/Name
+    content:
+      $ref: ../schemas/common.yaml#/Markdown
+    topic:
+      $ref: ../schemas/common.yaml#/Name
+    metrics:
+      type: array
+      items:
+        $ref: ../schemas/research.yaml#/Metric
+    observedOn:
+      type: string
+      format: date
+    sectionId:
+      type: string
+      format: uuid
+    sources:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Source
+    assessment:
+      $ref: ../schemas/common.yaml#/Assessment
+    pinned:
+      type: boolean
+  description: An observation belongs to one Idea. Section must belong to that same Idea.
+EditFinding:
+  type: object
+  additionalProperties: false
+  properties:
+    title:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Name
+      - type: 'null'
+    content:
+      $ref: ../schemas/common.yaml#/Markdown
+    topic:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Name
+      - type: 'null'
+    metrics:
+      type: array
+      items:
+        $ref: ../schemas/research.yaml#/Metric
+    observedOn:
+      anyOf:
+      - type: string
+        format: date
+      - type: 'null'
+    sectionId:
+      anyOf:
+      - type: string
+        format: uuid
+      - type: 'null'
+    sources:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Source
+    assessment:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Assessment
+      - type: 'null'
+    pinned:
+      type: boolean
+  minProperties: 1
+Finding:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - revision
+  - ideaId
+  - content
+  - pinned
+  - createdAt
+  - updatedAt
+  - actor
+  properties:
+    id:
+      type: string
+      format: uuid
+    revision:
+      $ref: ../schemas/common.yaml#/Revision
+    ideaId:
+      type: string
+      format: uuid
+    title:
+      $ref: ../schemas/common.yaml#/Name
+    content:
+      $ref: ../schemas/common.yaml#/Markdown
+    topic:
+      $ref: ../schemas/common.yaml#/Name
+    metrics:
+      type: array
+      items:
+        $ref: ../schemas/research.yaml#/Metric
+    observedOn:
+      type: string
+      format: date
+    sectionId:
+      type: string
+      format: uuid
+    sources:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Source
+    assessment:
+      $ref: ../schemas/common.yaml#/Assessment
+    pinned:
+      type: boolean
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    actor:
+      $ref: ../schemas/common.yaml#/Actor
+DemandPair:
+  type: object
+  additionalProperties: false
+  required:
+  - keyword
+  - geography
+  properties:
+    keyword:
+      $ref: ../schemas/common.yaml#/Name
+    geography:
+      $ref: ../schemas/common.yaml#/Name
+NewObservation:
+  type: object
+  additionalProperties: false
+  required:
+  - keyword
+  - geography
+  - observedOn
+  - monthlySearches
+  properties:
+    keyword:
+      $ref: ../schemas/common.yaml#/Name
+    geography:
+      $ref: ../schemas/common.yaml#/Name
+    observedOn:
+      type: string
+      format: date
+    monthlySearches:
+      type: integer
+      minimum: 0
+    yearlyGrowthPercent:
+      type: number
+    source:
+      $ref: ../schemas/common.yaml#/Source
+EditObservation:
+  type: object
+  additionalProperties: false
+  properties:
+    keyword:
+      $ref: ../schemas/common.yaml#/Name
+    geography:
+      $ref: ../schemas/common.yaml#/Name
+    observedOn:
+      type: string
+      format: date
+    monthlySearches:
+      type: integer
+      minimum: 0
+    yearlyGrowthPercent:
+      type: number
+    source:
+      $ref: ../schemas/common.yaml#/Source
+  minProperties: 1
+Observation:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - revision
+  - ideaId
+  - keyword
+  - geography
+  - observedOn
+  - monthlySearches
+  properties:
+    id:
+      type: string
+      format: uuid
+    revision:
+      $ref: ../schemas/common.yaml#/Revision
+    ideaId:
+      type: string
+      format: uuid
+    keyword:
+      $ref: ../schemas/common.yaml#/Name
+    geography:
+      $ref: ../schemas/common.yaml#/Name
+    observedOn:
+      type: string
+      format: date
+    monthlySearches:
+      type: integer
+      minimum: 0
+    yearlyGrowthPercent:
+      type: number
+    source:
+      $ref: ../schemas/common.yaml#/Source
+NewLink:
+  type: object
+  additionalProperties: false
+  required:
+  - url
+  properties:
+    findingId:
+      type: string
+      format: uuid
+    caption:
+      type: string
+    mockup:
+      type: boolean
+    url:
+      $ref: ../schemas/common.yaml#/Url
+Upload:
+  type: object
+  additionalProperties: false
+  required:
+  - file
+  properties:
+    findingId:
+      type: string
+      format: uuid
+    caption:
+      type: string
+    mockup:
+      type: boolean
+    file:
+      type: string
+      format: binary
+EditAttachment:
+  type: object
+  additionalProperties: false
+  properties:
+    caption:
+      type: string
+    mockup:
+      type: boolean
+  minProperties: 1
+Attachment:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - revision
+  - ideaId
+  - mockup
+  - uploadedAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    revision:
+      $ref: ../schemas/common.yaml#/Revision
+    findingId:
+      type: string
+      format: uuid
+    caption:
+      type: string
+    mockup:
+      type: boolean
+    ideaId:
+      type: string
+      format: uuid
+    url:
+      $ref: ../schemas/common.yaml#/Url
+    filename:
+      type: string
+    mediaType:
+      type: string
+    bytes:
+      type: integer
+      minimum: 0
+    uploadedAt:
+      type: string
+      format: date-time
+  description: An external link retains its URL. Only uploads have downloadable bytes.

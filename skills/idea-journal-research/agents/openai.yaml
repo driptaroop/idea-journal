@@ -1,0 +1,4 @@
+interface:
+  display_name: "Idea Journal Research"
+  short_description: "Search your idea library and save cited research"
+  default_prompt: "Use $idea-journal-research to find the requested Idea and add the supplied evidence."

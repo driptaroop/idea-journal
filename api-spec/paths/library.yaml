@@ -1,0 +1,855 @@
+tags:
+  get:
+    tags:
+    - library
+    operationId: listTags
+    summary: List or autocomplete Tags
+    description: >-
+      Filter by a case-insensitive substring of the tag name before pagination.
+      For a query, rank exact matches first, then prefixes, then other matches.
+      Within each group sort by name ignoring case. Omit q to list all tags.
+    x-agent-permissions-any-of:
+    - read
+    parameters:
+    - name: q
+      in: query
+      description: Text from the tag editor. Trim surrounding spaces.
+      schema:
+        $ref: ../schemas/common.yaml#/Name
+      example: rust
+    - $ref: ../parameters/common.yaml#/Page
+    - $ref: ../parameters/common.yaml#/Size
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/pages.yaml#/TagPage
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+  post:
+    tags:
+    - library
+    operationId: createTag
+    summary: Create Tag
+    x-agent-permissions-any-of:
+    - write
+    parameters:
+    - $ref: ../parameters/common.yaml#/Key
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/library.yaml#/NewTag
+    responses:
+      '201':
+        description: Created
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/library.yaml#/Tag
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+tags-id:
+  parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  get:
+    tags:
+    - library
+    operationId: getTag
+    summary: Get Tag
+    x-agent-permissions-any-of:
+    - read
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/library.yaml#/Tag
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      default:
+        $ref: ../responses.yaml#/default
+  patch:
+    tags:
+    - library
+    operationId: updateTag
+    summary: Update Tag
+    x-agent-permissions-any-of:
+    - write
+    parameters:
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/library.yaml#/EditTag
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/library.yaml#/Tag
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+  delete:
+    tags:
+    - library
+    operationId: deleteTag
+    summary: Remove Tag
+    x-agent-permissions-any-of:
+    - permanent_delete
+    description: Remove this tag from all Ideas and preserve the Ideas and their other tags.
+    parameters:
+    - $ref: ../parameters/common.yaml#/ConfirmPermanent
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    responses:
+      '204':
+        description: Completed
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+tags-id-merge:
+  parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  post:
+    tags:
+    - library
+    operationId: mergeTags
+    summary: Merge a tag into the destination
+    x-agent-permissions-any-of:
+    - permanent_delete
+    description: Check both revisions. Replace tag references and collapse duplicates.
+    parameters:
+    - $ref: ../parameters/common.yaml#/ConfirmPermanent
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/Key
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/library.yaml#/MergeTags
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/library.yaml#/Tag
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+views:
+  get:
+    tags:
+    - library
+    operationId: listViews
+    summary: List Views
+    x-agent-permissions-any-of:
+    - read
+    parameters:
+    - $ref: ../parameters/common.yaml#/Page
+    - $ref: ../parameters/common.yaml#/Size
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/pages.yaml#/SavedViewPage
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+  post:
+    tags:
+    - library
+    operationId: createView
+    summary: Create View
+    x-agent-permissions-any-of:
+    - write
+    parameters:
+    - $ref: ../parameters/common.yaml#/Key
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/library.yaml#/NewView
+    responses:
+      '201':
+        description: Created
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/library.yaml#/SavedView
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+views-id:
+  parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  get:
+    tags:
+    - library
+    operationId: getView
+    summary: Get View
+    x-agent-permissions-any-of:
+    - read
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/library.yaml#/SavedView
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      default:
+        $ref: ../responses.yaml#/default
+  patch:
+    tags:
+    - library
+    operationId: updateView
+    summary: Update View
+    x-agent-permissions-any-of:
+    - write
+    parameters:
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/library.yaml#/EditView
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/library.yaml#/SavedView
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+  delete:
+    tags:
+    - library
+    operationId: deleteView
+    summary: Remove View
+    x-agent-permissions-any-of:
+    - permanent_delete
+    description: Reject removal of referenced records with 409.
+    parameters:
+    - $ref: ../parameters/common.yaml#/ConfirmPermanent
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    responses:
+      '204':
+        description: Completed
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+alternatives:
+  get:
+    tags:
+    - library
+    operationId: listAlternatives
+    summary: List Alternatives
+    x-agent-permissions-any-of:
+    - read
+    parameters:
+    - name: q
+      in: query
+      required: false
+      schema:
+        type: string
+    - $ref: ../parameters/common.yaml#/Page
+    - $ref: ../parameters/common.yaml#/Size
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/pages.yaml#/AlternativePage
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+  post:
+    tags:
+    - library
+    operationId: createAlternative
+    summary: Create Alternative
+    x-agent-permissions-any-of:
+    - write
+    parameters:
+    - $ref: ../parameters/common.yaml#/Key
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/library.yaml#/NewAlternative
+    responses:
+      '201':
+        description: Created
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/library.yaml#/Alternative
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+alternatives-id:
+  parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  get:
+    tags:
+    - library
+    operationId: getAlternative
+    summary: Get Alternative
+    x-agent-permissions-any-of:
+    - read
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/library.yaml#/Alternative
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      default:
+        $ref: ../responses.yaml#/default
+  patch:
+    tags:
+    - library
+    operationId: updateAlternative
+    summary: Update Alternative
+    x-agent-permissions-any-of:
+    - write
+    parameters:
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/library.yaml#/EditAlternative
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/library.yaml#/Alternative
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+  delete:
+    tags:
+    - library
+    operationId: deleteAlternative
+    summary: Remove Alternative
+    x-agent-permissions-any-of:
+    - permanent_delete
+    description: Reject removal of referenced records with 409.
+    parameters:
+    - $ref: ../parameters/common.yaml#/ConfirmPermanent
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    responses:
+      '204':
+        description: Completed
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+ideas-ideaId-competition:
+  parameters:
+  - name: ideaId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  get:
+    tags:
+    - library
+    operationId: listCompetition
+    summary: List Competition
+    x-agent-permissions-any-of:
+    - read
+    parameters:
+    - $ref: ../parameters/common.yaml#/Page
+    - $ref: ../parameters/common.yaml#/Size
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/pages.yaml#/CompetitionEntryPage
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+  post:
+    tags:
+    - library
+    operationId: createCompetitionEntry
+    summary: Create CompetitionEntry
+    x-agent-permissions-any-of:
+    - write
+    description: Use an existing Alternative and store the evaluation for this Idea only.
+    parameters:
+    - $ref: ../parameters/common.yaml#/Key
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/library.yaml#/LinkAlternative
+    responses:
+      '201':
+        description: Created
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/library.yaml#/CompetitionEntry
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+ideas-ideaId-competition-id:
+  parameters:
+  - name: ideaId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  get:
+    tags:
+    - library
+    operationId: getCompetitionEntry
+    summary: Get CompetitionEntry
+    x-agent-permissions-any-of:
+    - read
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/library.yaml#/CompetitionEntry
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      default:
+        $ref: ../responses.yaml#/default
+  patch:
+    tags:
+    - library
+    operationId: updateCompetitionEntry
+    summary: Update CompetitionEntry
+    x-agent-permissions-any-of:
+    - write
+    parameters:
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/library.yaml#/EditCompetition
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/library.yaml#/CompetitionEntry
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+  delete:
+    tags:
+    - library
+    operationId: deleteCompetitionEntry
+    summary: Remove CompetitionEntry
+    x-agent-permissions-any-of:
+    - permanent_delete
+    description: Remove this association only.
+    parameters:
+    - $ref: ../parameters/common.yaml#/ConfirmPermanent
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    responses:
+      '204':
+        description: Completed
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+ideas-ideaId-relationships:
+  parameters:
+  - name: ideaId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  get:
+    tags:
+    - library
+    operationId: listRelationships
+    summary: List Relationships
+    x-agent-permissions-any-of:
+    - read
+    parameters:
+    - $ref: ../parameters/common.yaml#/Page
+    - $ref: ../parameters/common.yaml#/Size
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/pages.yaml#/RelationshipPage
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+  post:
+    tags:
+    - library
+    operationId: createRelationship
+    summary: Create Relationship
+    x-agent-permissions-any-of:
+    - write
+    description: Reject self-links and duplicates.
+    parameters:
+    - $ref: ../parameters/common.yaml#/Key
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/library.yaml#/NewRelationship
+    responses:
+      '201':
+        description: Created
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/library.yaml#/Relationship
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+ideas-ideaId-relationships-id:
+  parameters:
+  - name: ideaId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  get:
+    tags:
+    - library
+    operationId: getRelationship
+    summary: Get Relationship
+    x-agent-permissions-any-of:
+    - read
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/library.yaml#/Relationship
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      default:
+        $ref: ../responses.yaml#/default
+  delete:
+    tags:
+    - library
+    operationId: deleteRelationship
+    summary: Remove Relationship
+    x-agent-permissions-any-of:
+    - permanent_delete
+    description: Remove this association only.
+    parameters:
+    - $ref: ../parameters/common.yaml#/ConfirmPermanent
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    responses:
+      '204':
+        description: Completed
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default

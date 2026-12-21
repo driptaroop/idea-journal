@@ -1,0 +1,314 @@
+Page:
+  name: page
+  in: query
+  required: false
+  schema:
+    type: integer
+    minimum: 1
+    default: 1
+Size:
+  name: size
+  in: query
+  required: false
+  schema:
+    type: integer
+    minimum: 1
+    maximum: 100
+    default: 30
+Match:
+  name: If-Match
+  in: header
+  required: true
+  schema:
+    type: string
+    pattern: ^"[1-9][0-9]*"$
+  description: Quoted revision of the target resource.
+Key:
+  name: Idempotency-Key
+  in: header
+  required: true
+  schema:
+    type: string
+    format: uuid
+  description: Reuse on retry of the same request. Reuse with different content returns 409.
+CSRF:
+  name: X-CSRF-Token
+  in: header
+  required: false
+  schema:
+    type: string
+  description: Required for session mutations. Omit with a bearer token.
+FilterQ:
+  name: q
+  in: query
+  required: false
+  schema:
+    type: string
+    minLength: 1
+    description: Search all Idea text, sources, Alternatives, classifications and decision notes.
+FilterStatus:
+  name: status
+  in: query
+  required: false
+  schema:
+    type: array
+    items:
+      $ref: ../schemas/common.yaml#/Status
+    uniqueItems: true
+FilterPriority:
+  name: priority
+  in: query
+  required: false
+  schema:
+    type: array
+    items:
+      $ref: ../schemas/common.yaml#/Priority
+    uniqueItems: true
+FilterFavorite:
+  name: favorite
+  in: query
+  required: false
+  schema:
+    type: boolean
+FilterPurpose:
+  name: purpose
+  in: query
+  required: false
+  schema:
+    $ref: ../schemas/common.yaml#/Purposes
+FilterTag:
+  name: tag
+  in: query
+  required: false
+  schema:
+    $ref: ../schemas/common.yaml#/Ids
+FilterTagMatch:
+  name: tagMatch
+  in: query
+  required: false
+  schema:
+    type: string
+    enum:
+    - all
+    - any
+    default: all
+FilterExcludeTag:
+  name: excludeTag
+  in: query
+  required: false
+  schema:
+    $ref: ../schemas/common.yaml#/Ids
+FilterHasMockup:
+  name: hasMockup
+  in: query
+  required: false
+  schema:
+    type: boolean
+FilterHasResearch:
+  name: hasResearch
+  in: query
+  required: false
+  schema:
+    type: boolean
+FilterHasCompetition:
+  name: hasCompetition
+  in: query
+  required: false
+  schema:
+    type: boolean
+FilterUnseen:
+  name: unseen
+  in: query
+  required: false
+  schema:
+    type: boolean
+FilterReviewDue:
+  description: True matches reviews scheduled for today or earlier. False matches future or unscheduled reviews.
+  name: reviewDue
+  in: query
+  required: false
+  schema:
+    type: boolean
+FilterTrashed:
+  description: True lists only Ideas in Trash. False lists only active Ideas.
+  name: trashed
+  in: query
+  required: false
+  schema:
+    type: boolean
+    default: false
+FilterUntouchedDays:
+  name: untouchedDays
+  in: query
+  required: false
+  schema:
+    type: integer
+    minimum: 1
+FilterCreatedFrom:
+  name: createdFrom
+  in: query
+  required: false
+  schema:
+    type: string
+    format: date-time
+FilterCreatedUntil:
+  name: createdUntil
+  in: query
+  required: false
+  schema:
+    type: string
+    format: date-time
+FilterUpdatedFrom:
+  name: updatedFrom
+  in: query
+  required: false
+  schema:
+    type: string
+    format: date-time
+FilterUpdatedUntil:
+  name: updatedUntil
+  in: query
+  required: false
+  schema:
+    type: string
+    format: date-time
+FilterResearchedFrom:
+  name: researchedFrom
+  in: query
+  required: false
+  schema:
+    type: string
+    format: date-time
+FilterResearchedUntil:
+  name: researchedUntil
+  in: query
+  required: false
+  schema:
+    type: string
+    format: date-time
+FilterMonthlySearchesMin:
+  name: monthlySearchesMin
+  in: query
+  required: false
+  schema:
+    type: integer
+    minimum: 0
+FilterMonthlySearchesMax:
+  name: monthlySearchesMax
+  in: query
+  required: false
+  schema:
+    type: integer
+    minimum: 0
+FilterInterestMin:
+  name: interestMin
+  in: query
+  required: false
+  schema:
+    $ref: ../schemas/common.yaml#/Score
+FilterInterestMax:
+  name: interestMax
+  in: query
+  required: false
+  schema:
+    $ref: ../schemas/common.yaml#/Score
+FilterSeverityMin:
+  name: severityMin
+  in: query
+  required: false
+  schema:
+    $ref: ../schemas/common.yaml#/Score
+FilterSeverityMax:
+  name: severityMax
+  in: query
+  required: false
+  schema:
+    $ref: ../schemas/common.yaml#/Score
+FilterFeasibilityMin:
+  name: feasibilityMin
+  in: query
+  required: false
+  schema:
+    $ref: ../schemas/common.yaml#/Score
+FilterFeasibilityMax:
+  name: feasibilityMax
+  in: query
+  required: false
+  schema:
+    $ref: ../schemas/common.yaml#/Score
+FilterImpactMin:
+  name: impactMin
+  in: query
+  required: false
+  schema:
+    $ref: ../schemas/common.yaml#/Score
+FilterImpactMax:
+  name: impactMax
+  in: query
+  required: false
+  schema:
+    $ref: ../schemas/common.yaml#/Score
+FilterConfidenceMin:
+  name: confidenceMin
+  in: query
+  required: false
+  schema:
+    $ref: ../schemas/common.yaml#/Score
+FilterConfidenceMax:
+  name: confidenceMax
+  in: query
+  required: false
+  schema:
+    $ref: ../schemas/common.yaml#/Score
+FilterEffortMin:
+  name: effortMin
+  in: query
+  required: false
+  schema:
+    $ref: ../schemas/common.yaml#/Score
+FilterEffortMax:
+  name: effortMax
+  in: query
+  required: false
+  schema:
+    $ref: ../schemas/common.yaml#/Score
+FilterSort:
+  name: sort
+  description: Use manual with ascending order for the owner’s saved library sequence.
+  in: query
+  required: false
+  schema:
+    type: string
+    enum:
+    - manual
+    - title
+    - priority
+    - createdAt
+    - updatedAt
+    - lastWorkedAt
+    - edits30d
+    - researchedAt
+    - monthlySearches
+    - interest
+    - severity
+    - feasibility
+    - impact
+    - confidence
+    - effort
+FilterOrder:
+  name: order
+  in: query
+  required: false
+  schema:
+    type: string
+    enum:
+    - asc
+    - desc
+ConfirmPermanent:
+  name: confirm
+  in: query
+  required: true
+  schema:
+    type: string
+    enum:
+    - permanent

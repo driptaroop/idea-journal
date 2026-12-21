@@ -1,0 +1,17 @@
+titleOnly:
+  summary: Start with a title
+  value:
+    title: Highlight slow tests
+quotation:
+  summary: Preserve the full quotation when suggesting a title locally
+  value:
+    title: I only enter receipts on Fridays
+    sources:
+      - quote: I only enter receipts on Fridays. By then I’ve lost a few.
+link:
+  summary: Preserve the path and query even after renaming an Idea
+  value:
+    title: example.org
+    icon: book
+    sources:
+      - url: https://example.org/receipts?mode=weekly

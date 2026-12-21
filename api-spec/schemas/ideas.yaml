@@ -1,0 +1,774 @@
+IdeaIcon:
+  type: string
+  description: Built-in icon shown beside the Idea. New Ideas default to document. Omit on edit to preserve the current icon or send document to reset it.
+  enum:
+  - document
+  - book
+  - terminal
+  - timer
+  - flask
+  - puzzle
+  - lightbulb
+  - rocket
+  - globe
+  - code
+  - palette
+  - chart
+  - music
+  - camera
+  - gamepad
+  - leaf
+  - heart
+  - box
+  - laptop
+  - phone
+  - cloud
+  - database
+  - bot
+  - chip
+  - bug
+  - shield
+  - lock
+  - key
+  - wifi
+  - tools
+  - calendar
+  - tasks
+  - folder
+  - mail
+  - chat
+  - people
+  - store
+  - cart
+  - wallet
+  - target
+  - trend
+  - award
+  - film
+  - microphone
+  - headphones
+  - writing
+  - photo
+  - education
+  - travel
+  - map
+  - fitness
+  - coffee
+  - home
+  - sun
+NewIdea:
+  type: object
+  additionalProperties: false
+  required:
+  - title
+  properties:
+    title:
+      $ref: ../schemas/common.yaml#/Name
+    icon:
+      $ref: ../schemas/ideas.yaml#/IdeaIcon
+    summary:
+      type: string
+    sources:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Source
+    purpose:
+      $ref: ../schemas/common.yaml#/Purposes
+    tagIds:
+      $ref: ../schemas/common.yaml#/Ids
+    priority:
+      $ref: ../schemas/common.yaml#/Priority
+    favorite:
+      type: boolean
+    description:
+      $ref: ../schemas/common.yaml#/Markdown
+    problem:
+      $ref: ../schemas/common.yaml#/Markdown
+    audience:
+      $ref: ../schemas/common.yaml#/Markdown
+    solution:
+      $ref: ../schemas/common.yaml#/Markdown
+    gap:
+      $ref: ../schemas/common.yaml#/Markdown
+    differentiation:
+      $ref: ../schemas/common.yaml#/Markdown
+    whyBuild:
+      $ref: ../schemas/common.yaml#/Markdown
+    whyNotBuild:
+      $ref: ../schemas/common.yaml#/Markdown
+    risks:
+      $ref: ../schemas/common.yaml#/Markdown
+    notes:
+      $ref: ../schemas/common.yaml#/Markdown
+    implementation:
+      $ref: ../schemas/ideas.yaml#/Implementation
+    researchTasks:
+      $ref: ../schemas/ideas.yaml#/ResearchTasks
+  description: Starts in Initial. Duplicate titles are allowed. For link or quote capture, supply a locally
+    derived title and preserve the original in sources.
+  examples:
+  - title: example.org
+    sources:
+    - url: https://example.org/receipts?mode=weekly
+Implementation:
+  type: object
+  additionalProperties: false
+  description: Optional delivery notes for one Idea. Supplying this object replaces the plan. Send an empty object to clear it.
+  properties:
+    scope:
+      $ref: ../schemas/common.yaml#/Markdown
+    approach:
+      $ref: ../schemas/common.yaml#/Markdown
+    acceptance:
+      $ref: ../schemas/common.yaml#/Markdown
+    dependencies:
+      $ref: ../schemas/common.yaml#/Markdown
+    milestone:
+      $ref: ../schemas/common.yaml#/Name
+    targetDate:
+      type: string
+      format: date
+    repository:
+      $ref: ../schemas/common.yaml#/Url
+    liveUrl:
+      $ref: ../schemas/common.yaml#/Url
+ResearchTasks:
+  type: array
+  description: Ordered research checklist for this Idea. Each item has a unique client-generated UUID. Keep IDs stable when editing or reordering.
+  items:
+    type: object
+    additionalProperties: false
+    required: [id, title, done]
+    properties:
+      id:
+        type: string
+        format: uuid
+      title:
+        $ref: ../schemas/common.yaml#/Name
+      done:
+        type: boolean
+EditIdea:
+  type: object
+  additionalProperties: false
+  properties:
+    title:
+      $ref: ../schemas/common.yaml#/Name
+    icon:
+      $ref: ../schemas/ideas.yaml#/IdeaIcon
+    summary:
+      type: string
+    sources:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Source
+    purpose:
+      $ref: ../schemas/common.yaml#/Purposes
+    tagIds:
+      $ref: ../schemas/common.yaml#/Ids
+    priority:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Priority
+      - type: 'null'
+    favorite:
+      type: boolean
+    description:
+      $ref: ../schemas/common.yaml#/Markdown
+    problem:
+      $ref: ../schemas/common.yaml#/Markdown
+    audience:
+      $ref: ../schemas/common.yaml#/Markdown
+    solution:
+      $ref: ../schemas/common.yaml#/Markdown
+    gap:
+      $ref: ../schemas/common.yaml#/Markdown
+    differentiation:
+      $ref: ../schemas/common.yaml#/Markdown
+    whyBuild:
+      $ref: ../schemas/common.yaml#/Markdown
+    whyNotBuild:
+      $ref: ../schemas/common.yaml#/Markdown
+    risks:
+      $ref: ../schemas/common.yaml#/Markdown
+    notes:
+      $ref: ../schemas/common.yaml#/Markdown
+    implementation:
+      $ref: ../schemas/ideas.yaml#/Implementation
+    researchTasks:
+      $ref: ../schemas/ideas.yaml#/ResearchTasks
+    scores:
+      $ref: ../schemas/common.yaml#/Scores
+    reviewDate:
+      description: Optional calendar date for any status. A review is due on that date and remains due until cleared or rescheduled.
+      anyOf:
+      - type: string
+        format: date
+      - type: 'null'
+    coverAttachmentId:
+      anyOf:
+      - type: string
+        format: uuid
+      - type: 'null'
+    primaryDemand:
+      anyOf:
+      - $ref: ../schemas/research.yaml#/DemandPair
+      - type: 'null'
+  minProperties: 1
+Match:
+  type: object
+  additionalProperties: false
+  required:
+  - field
+  - excerpt
+  properties:
+    field:
+      type: string
+    excerpt:
+      type: string
+    resourceId:
+      type: string
+      format: uuid
+      description: ID of the matching finding or other related resource, when applicable.
+IdeaSummary:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - revision
+  - title
+  - status
+  - favorite
+  - tagIds
+  - createdAt
+  - updatedAt
+  - lastWorkedAt
+  - edits30d
+  - unseen
+  properties:
+    id:
+      type: string
+      format: uuid
+    revision:
+      $ref: ../schemas/common.yaml#/Revision
+    title:
+      $ref: ../schemas/common.yaml#/Name
+    icon:
+      $ref: ../schemas/ideas.yaml#/IdeaIcon
+    summary:
+      type: string
+    sources:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Source
+    purpose:
+      $ref: ../schemas/common.yaml#/Purposes
+    tagIds:
+      $ref: ../schemas/common.yaml#/Ids
+    priority:
+      $ref: ../schemas/common.yaml#/Priority
+    favorite:
+      type: boolean
+    status:
+      $ref: ../schemas/common.yaml#/Status
+    scores:
+      $ref: ../schemas/common.yaml#/Scores
+    reviewDate:
+      description: Optional calendar date for any status. A review is due on that date and remains due until cleared or rescheduled.
+      anyOf:
+      - type: string
+        format: date
+      - type: 'null'
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    lastWorkedAt:
+      type: string
+      format: date-time
+      description: Time of capture or latest content edit, research, status change or attachment change by any actor.
+    edits30d:
+      type: integer
+      minimum: 0
+      description: >-
+        Number of such changes in the last 30 days, counted once per activity entry.
+        Exclude reads, reordering, favorite, pin and tag organization.
+    researchedAt:
+      anyOf:
+      - type: string
+        format: date-time
+      - type: 'null'
+    trashedAt:
+      anyOf:
+      - type: string
+        format: date-time
+      - type: 'null'
+    monthlySearches:
+      type: integer
+      minimum: 0
+    primaryDemand:
+      anyOf:
+      - $ref: ../schemas/research.yaml#/DemandPair
+      - type: 'null'
+    coverAttachmentId:
+      anyOf:
+      - type: string
+        format: uuid
+      - type: 'null'
+    thumbnailPath:
+      type: string
+    matches:
+      type: array
+      items:
+        $ref: ../schemas/ideas.yaml#/Match
+    unseen:
+      type: boolean
+Idea:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - revision
+  - title
+  - status
+  - favorite
+  - tagIds
+  - createdAt
+  - updatedAt
+  - lastWorkedAt
+  - edits30d
+  - unseen
+  - latestActivityId
+  - researchTasks
+  - competition
+  - sections
+  - findings
+  - observations
+  - attachments
+  - relationships
+  properties:
+    id:
+      type: string
+      format: uuid
+    revision:
+      $ref: ../schemas/common.yaml#/Revision
+    title:
+      $ref: ../schemas/common.yaml#/Name
+    icon:
+      $ref: ../schemas/ideas.yaml#/IdeaIcon
+    summary:
+      type: string
+    sources:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Source
+    purpose:
+      $ref: ../schemas/common.yaml#/Purposes
+    tagIds:
+      $ref: ../schemas/common.yaml#/Ids
+    priority:
+      $ref: ../schemas/common.yaml#/Priority
+    favorite:
+      type: boolean
+    status:
+      $ref: ../schemas/common.yaml#/Status
+    scores:
+      $ref: ../schemas/common.yaml#/Scores
+    reviewDate:
+      description: Optional calendar date for any status. A review is due on that date and remains due until cleared or rescheduled.
+      anyOf:
+      - type: string
+        format: date
+      - type: 'null'
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    lastWorkedAt:
+      type: string
+      format: date-time
+      description: Time of capture or latest content edit, research, status change or attachment change by any actor.
+    edits30d:
+      type: integer
+      minimum: 0
+      description: >-
+        Number of such changes in the last 30 days, counted once per activity entry.
+        Exclude reads, reordering, favorite, pin and tag organization.
+    researchedAt:
+      anyOf:
+      - type: string
+        format: date-time
+      - type: 'null'
+    trashedAt:
+      anyOf:
+      - type: string
+        format: date-time
+      - type: 'null'
+    monthlySearches:
+      type: integer
+      minimum: 0
+    primaryDemand:
+      anyOf:
+      - $ref: ../schemas/research.yaml#/DemandPair
+      - type: 'null'
+    coverAttachmentId:
+      anyOf:
+      - type: string
+        format: uuid
+      - type: 'null'
+    thumbnailPath:
+      type: string
+    matches:
+      type: array
+      items:
+        $ref: ../schemas/ideas.yaml#/Match
+    unseen:
+      type: boolean
+    latestActivityId:
+      type: string
+      format: uuid
+      description: Activity through which this snapshot is current. Acknowledge only this ID when opening.
+    description:
+      $ref: ../schemas/common.yaml#/Markdown
+    problem:
+      $ref: ../schemas/common.yaml#/Markdown
+    audience:
+      $ref: ../schemas/common.yaml#/Markdown
+    solution:
+      $ref: ../schemas/common.yaml#/Markdown
+    gap:
+      $ref: ../schemas/common.yaml#/Markdown
+    differentiation:
+      $ref: ../schemas/common.yaml#/Markdown
+    whyBuild:
+      $ref: ../schemas/common.yaml#/Markdown
+    whyNotBuild:
+      $ref: ../schemas/common.yaml#/Markdown
+    risks:
+      $ref: ../schemas/common.yaml#/Markdown
+    notes:
+      $ref: ../schemas/common.yaml#/Markdown
+    implementation:
+      $ref: ../schemas/ideas.yaml#/Implementation
+    researchTasks:
+      $ref: ../schemas/ideas.yaml#/ResearchTasks
+    competition:
+      type: array
+      items:
+        $ref: ../schemas/library.yaml#/CompetitionEntry
+    sections:
+      type: array
+      items:
+        $ref: ../schemas/research.yaml#/Section
+    findings:
+      type: array
+      items:
+        $ref: ../schemas/research.yaml#/Finding
+    observations:
+      type: array
+      items:
+        $ref: ../schemas/research.yaml#/Observation
+    attachments:
+      type: array
+      items:
+        $ref: ../schemas/research.yaml#/Attachment
+    relationships:
+      type: array
+      items:
+        $ref: ../schemas/library.yaml#/Relationship
+ChangeStatus:
+  type: object
+  additionalProperties: false
+  required:
+  - status
+  properties:
+    status:
+      $ref: ../schemas/common.yaml#/Status
+    note:
+      $ref: ../schemas/common.yaml#/Markdown
+    reviewDate:
+      description: Optional calendar date for any status. A review is due on that date and remains due until cleared or rescheduled.
+      anyOf:
+      - type: string
+        format: date
+      - type: 'null'
+Decision:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - ideaId
+  - previous
+  - status
+  - note
+  - actor
+  - changedAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    ideaId:
+      type: string
+      format: uuid
+    previous:
+      $ref: ../schemas/common.yaml#/Status
+    status:
+      $ref: ../schemas/common.yaml#/Status
+    note:
+      anyOf:
+      - type: string
+      - type: 'null'
+    actor:
+      $ref: ../schemas/common.yaml#/Actor
+    changedAt:
+      type: string
+      format: date-time
+Target:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - revision
+  properties:
+    id:
+      type: string
+      format: uuid
+    revision:
+      $ref: ../schemas/common.yaml#/Revision
+Targets:
+  type: array
+  items:
+    $ref: ../schemas/ideas.yaml#/Target
+  minItems: 1
+  maxItems: 100
+  uniqueItems: true
+  description: Each ID must occur only once.
+BulkEdit:
+  type: object
+  additionalProperties: false
+  required:
+  - targets
+  - action
+  properties:
+    targets:
+      $ref: ../schemas/ideas.yaml#/Targets
+    action:
+      type: string
+      enum:
+      - add_tags
+      - remove_tags
+      - status
+      - priority
+      - favorite
+    tagIds:
+      $ref: ../schemas/common.yaml#/Ids
+    status:
+      $ref: ../schemas/common.yaml#/Status
+    note:
+      $ref: ../schemas/common.yaml#/Markdown
+    priority:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Priority
+      - type: 'null'
+    favorite:
+      type: boolean
+  description: Each target ID must occur only once. Supply the value for the selected action.
+  allOf:
+  - if:
+      properties:
+        action:
+          enum: [add_tags, remove_tags]
+    then:
+      required: [tagIds]
+      properties:
+        tagIds:
+          minItems: 1
+  - if:
+      properties:
+        action:
+          const: status
+    then:
+      required: [status]
+  - if:
+      properties:
+        action:
+          const: priority
+    then:
+      required: [priority]
+  - if:
+      properties:
+        action:
+          const: favorite
+    then:
+      required: [favorite]
+BulkTrash:
+  type: object
+  additionalProperties: false
+  required: [targets]
+  properties:
+    targets:
+      $ref: ../schemas/ideas.yaml#/Targets
+BulkRestore:
+  type: object
+  additionalProperties: false
+  required: [targets]
+  properties:
+    targets:
+      $ref: ../schemas/ideas.yaml#/Targets
+BulkResult:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  properties:
+    id:
+      type: string
+      format: uuid
+    revision:
+      $ref: ../schemas/common.yaml#/Revision
+    error:
+      $ref: ../schemas/common.yaml#/Problem
+  oneOf:
+  - required:
+    - revision
+  - required:
+    - error
+Activity:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - actor
+  - action
+  - resource
+  - resourceId
+  - changedFields
+  - occurredAt
+  properties:
+    summary:
+      type: string
+      description: Short description of the edit for the update list.
+    id:
+      type: string
+      format: uuid
+    ideaId:
+      type: string
+      format: uuid
+    actor:
+      $ref: ../schemas/common.yaml#/Actor
+    action:
+      type: string
+    resource:
+      type: string
+    resourceId:
+      type: string
+      format: uuid
+    changedFields:
+      type: array
+      items:
+        type: string
+    occurredAt:
+      type: string
+      format: date-time
+UpdateGroup:
+  type: object
+  additionalProperties: false
+  required:
+  - ideaId
+  - title
+  - unseenCount
+  - latestAt
+  - through
+  - activities
+  properties:
+    ideaId:
+      type: string
+      format: uuid
+    title:
+      $ref: ../schemas/common.yaml#/Name
+    icon:
+      $ref: ../schemas/ideas.yaml#/IdeaIcon
+    unseenCount:
+      type: integer
+      minimum: 1
+    latestAt:
+      type: string
+      format: date-time
+    through:
+      type: string
+      format: uuid
+    activities:
+      type: array
+      minItems: 1
+      description: Newest first. The first activity ID is the through value for this group.
+      items:
+        $ref: ../schemas/ideas.yaml#/Activity
+SeenThrough:
+  type: object
+  additionalProperties: false
+  required:
+  - through
+  properties:
+    through:
+      type: string
+      format: uuid
+      description: Latest activity actually presented for this Idea. A late acknowledgement never clears newer
+        updates or moves progress backwards.
+MoveIdea:
+  type: object
+  additionalProperties: false
+  required: [anchorId, placement]
+  properties:
+    anchorId:
+      type: string
+      format: uuid
+      description: Another active Idea in the same library.
+    placement:
+      type: string
+      enum: [before, after]
+
+ActivitySummary:
+  type: object
+  additionalProperties: false
+  required: [timeZone, days, byStatus]
+  properties:
+    timeZone:
+      type: string
+      description: IANA time zone used for local calendar boundaries.
+    days:
+      type: array
+      description: One entry per requested calendar day, including zero days, oldest first through today.
+      minItems: 7
+      maxItems: 14
+      items:
+        type: object
+        additionalProperties: false
+        required: [date, created, edited, deleted]
+        properties:
+          date:
+            type: string
+            format: date
+          created:
+            type: integer
+            minimum: 0
+          edited:
+            type: integer
+            minimum: 0
+          deleted:
+            type: integer
+            minimum: 0
+    byStatus:
+      type: array
+      description: Current non-trashed Idea counts. Omit empty statuses.
+      items:
+        type: object
+        additionalProperties: false
+        required: [status, count]
+        properties:
+          status:
+            $ref: ../schemas/common.yaml#/Status
+          count:
+            type: integer
+            minimum: 1

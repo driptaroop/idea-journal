@@ -1,0 +1,153 @@
+name: Release checks
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      GOTELEMETRY: "off"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run coverage
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: coverage
+          path: |
+            build/coverage/backend.*
+            build/coverage/summary.*
+            build/coverage/frontend/
+          if-no-files-found: warn
+          retention-days: 14
+
+  native:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            target: linux-amd64
+            docker: amd64
+          - runner: ubuntu-24.04-arm
+            target: linux-arm64
+            docker: arm64
+          - runner: macos-15
+            target: darwin-arm64
+          - runner: windows-2025
+            target: windows-amd64
+            suffix: .exe
+    defaults:
+      run:
+        shell: bash
+    env:
+      GOTELEMETRY: "off"
+      CGO_ENABLED: "0"
+      IDEA_JOURNAL_BINARY: build/release/idea-journal-${{ matrix.target }}${{ matrix.suffix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Build native executable and embedded client
+        run: |
+          npm ci
+          npm run contract:go
+          npm run app:build
+          node scripts/build.mjs ${{ matrix.target }}
+      - name: Test Go packages
+        working-directory: backend
+        run: |
+          go test ./...
+          go vet ./...
+      - name: Validate OpenAPI and test the packaged server
+        run: |
+          uv run api-spec/check.py
+          npm run contract:live
+          uv run scripts/smoke.py --binary "$IDEA_JOURNAL_BINARY"
+      - name: Exercise browser workflows, accessibility and payload budget
+        if: matrix.target == 'linux-amd64'
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:components
+          node frontend/app/check.mjs
+      - name: Build and verify the Docker archive
+        if: runner.os == 'Linux'
+        run: |
+          bash scripts/docker.sh ${{ matrix.docker }}
+          uv run scripts/smoke.py --docker ${{ matrix.docker }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: idea-journal-${{ matrix.target }}
+          path: build/release/
+          if-no-files-found: error
+          compression-level: 1
+
+  draft:
+    name: Draft GitHub release
+    needs: [coverage, native]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: idea-journal-*
+          merge-multiple: true
+          path: dist
+      - name: Verify the six release assets
+        working-directory: dist
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(idea-journal-{linux-amd64,linux-arm64,darwin-arm64,windows-amd64.exe,docker-linux-amd64.tar,docker-linux-arm64.tar})
+          for file in "${files[@]}"; do
+            test -s "$file"
+            sha256sum --check "$file.sha256"
+          done
+          sha256sum "${files[@]}" > SHA256SUMS
+      - name: Create a draft for maintainer review
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" idea-journal-* SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes

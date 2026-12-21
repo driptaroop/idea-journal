@@ -1,0 +1,168 @@
+.daily {
+  --created: light-dark(#087b65, #63dbc1);
+  --edited: light-dark(#8460bf, #c2a1ff);
+}
+.home-grid .daily h2 {
+  color: var(--violet);
+}
+.daily select {
+  border: var(--border);
+  border-radius: var(--r);
+  padding: 7px;
+  color: var(--ink);
+  font-size: 14px;
+  background: var(--back);
+}
+.legend,
+.legend span,
+.daily-detail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.legend {
+  gap: 18px;
+  margin: 12px 0;
+}
+.legend span:before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  background: var(--created);
+}
+.legend span + span:before {
+  background: var(--edited);
+}
+.daily-plot {
+  display: flex;
+  margin: 0 -3px;
+}
+.daily-plot button {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 6px;
+  padding: 0 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.daily-plot button[data-highlight="true"] {
+  background: var(--rail);
+  color: var(--forest);
+}
+.daily-plot .column {
+  height: 118px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  border-bottom: 1px solid var(--muted);
+}
+.column b {
+  margin-bottom: 3px;
+  font-weight: 600;
+}
+.daily-plot .bar {
+  display: flex;
+  flex-direction: column;
+  width: min(56%, 40px);
+  overflow: hidden;
+  border-radius: 5px 5px 0 0;
+}
+.daily-plot .bar span {
+  background: var(--edited);
+}
+.daily-plot .bar .created {
+  background: var(--created);
+}
+.daily-detail {
+  margin-top: 8px;
+  justify-content: space-between;
+  color: var(--muted);
+}
+.daily-detail strong {
+  color: var(--forest);
+  font-weight: 600;
+}
+.distribution-bar {
+  margin: 20px 0 10px;
+  display: flex;
+  gap: 3px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.distribution-bar span {
+  background: currentColor;
+  height: 18px;
+}
+.distribution-bar [data-dim="true"] {
+  opacity: 0.35;
+}
+.distribution .stage {
+  margin-right: auto;
+  font-size: 14px;
+}
+.distribution button {
+  width: 100%;
+  padding: 8px 0;
+  gap: 12px;
+  min-height: 40px;
+}
+.distribution button + button {
+  border-top: var(--border);
+}
+.distribution b {
+  min-width: 2ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.distribution .Initial {
+  color: var(--ocean);
+}
+.distribution .Rejected {
+  color: var(--berry);
+}
+.distribution .Committed {
+  color: var(--forest);
+}
+.distribution .Built {
+  color: light-dark(#6f6506, #eddf63);
+}
+.distribution button svg {
+  width: 16px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .distribution button:hover {
+    background: var(--rail);
+  }
+}
+@media (max-width: 480px) {
+  .daily-plot button {
+    font-size: 12px;
+  }
+  .daily select {
+    font-size: 13px;
+  }
+  .daily-detail {
+    font-size: 13px;
+  }
+}
+.legend span:nth-child(3)::before,
+.daily-plot .bar .deleted {
+  background: light-dark(#bf4b54, #ff8997);
+}
+@media (max-width: 480px) {
+  .legend {
+    gap: 6px 12px;
+    font-size: 13px;
+  }
+  .daily-detail {
+    gap: 3px 12px;
+  }
+}

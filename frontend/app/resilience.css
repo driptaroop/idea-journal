@@ -1,0 +1,142 @@
+.trash-row,
+.batch-bar,
+.import-row,
+.draft-row,
+.idea-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.batch-bar,
+.draft-list {
+  padding: 16px;
+  background: var(--rail);
+  border-radius: 8px;
+  margin: 12px 0 20px;
+}
+.batch-bar label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.batch-bar input {
+  accent-color: var(--forest);
+}
+.trash-row > div:first-of-type,
+.import-row > div,
+.draft-row > div:first-child {
+  flex: 1 1 190px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.trash-row h2 {
+  margin-bottom: 4px;
+}
+.import-row small,
+.draft-row small,
+.trash-row small {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+.transfer .idea-form {
+  align-content: start;
+}
+.transfer input,
+.transfer select,
+.batch-bar select,
+.import-row select {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.batch-bar select,
+.import-row select {
+  width: auto;
+}
+.import-preview,
+.idea-actions {
+  margin-top: 32px;
+}
+.draft-list h2 {
+  font-size: 24px;
+}
+.draft-row:last-child {
+  padding-bottom: 0;
+}
+.draft-status {
+  font-size: 14px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.draft-status pre {
+  max-height: 200px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+.trash-row .page-actions {
+  margin-left: auto;
+}
+@media (max-width: 600px) {
+  .trash-row .page-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .batch-bar select {
+    flex: auto;
+  }
+  .transfer .live-grid {
+    gap: 28px;
+  }
+}
+.conflict-values {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+}
+.conflict-values pre,
+.draft-copy {
+  background: var(--rail);
+  padding: 12px;
+  max-height: 30vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: 14px;
+}
+
+.import-preview {
+  scroll-margin: 32px;
+  outline: none;
+}
+.import-preview p,
+.transfer section > p,
+.conflict-values {
+  margin-bottom: 18px;
+}
+.conflict-values {
+  margin-top: 16px;
+}
+.draft-status {
+  color: var(--forest);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.35;
+}
+.draft-status svg {
+  width: 16px;
+  height: 16px;
+}
+.conflict-values pre {
+  line-height: 1.55;
+}

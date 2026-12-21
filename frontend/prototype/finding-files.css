@@ -1,0 +1,110 @@
+.finding-files {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+.attach-files {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  background: var(--rail);
+  color: var(--forest, var(--accent));
+  border: 1px dashed color-mix(in srgb, currentColor 60%, transparent);
+}
+.attach-files.dragging,
+.attach-files:hover {
+  background: var(--soft);
+  color: var(--accent);
+}
+.attach-files svg {
+  pointer-events: none;
+}
+.finding-file {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: var(--border);
+  border-radius: 8px;
+  background: var(--back);
+}
+.file-preview {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 58px;
+  height: 58px;
+  background: var(--rail);
+  border-radius: 6px;
+  color: var(--forest);
+}
+.file-preview img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.file-preview .lucide-file-text {
+  height: 26px;
+  width: 26px;
+}
+.file-preview .lucide-zoom-in {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 21px;
+  height: 21px;
+  padding: 3px;
+  background: var(--back);
+  border-radius: 4px;
+}
+button.file-preview {
+  cursor: zoom-in;
+}
+.file-info > span {
+  font-size: 14px;
+  font-weight: 600;
+  display: block;
+}
+.file-info p {
+  font-size: 14px;
+  margin-top: 3px;
+}
+.stack .file-info input:not([type="checkbox"]) {
+  margin-top: 5px;
+  padding: 6px 8px;
+  font-size: 14px;
+}
+.file-download {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--accent);
+  border-radius: var(--r);
+}
+.file-download:hover {
+  background: var(--soft);
+}
+.pdf-preview {
+  height: 65dvh;
+  width: 100%;
+  border: var(--border);
+}
+@media (max-width: 480px) {
+  .finding-file {
+    padding: 8px;
+    gap: 8px;
+  }
+  .file-preview {
+    width: 46px;
+    height: 46px;
+  }
+  .stack .file-info input:not([type="checkbox"]) {
+    font-size: 16px;
+  }
+}

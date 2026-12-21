@@ -1,0 +1,107 @@
+Credentials:
+  type: object
+  additionalProperties: false
+  required:
+  - username
+  - password
+  properties:
+    username:
+      $ref: ../schemas/common.yaml#/Name
+    password:
+      type: string
+      minLength: 1
+      writeOnly: true
+      format: password
+Session:
+  type: object
+  additionalProperties: false
+  required:
+  - username
+  - expiresAt
+  - csrfToken
+  properties:
+    username:
+      $ref: ../schemas/common.yaml#/Name
+    expiresAt:
+      type: string
+      format: date-time
+    csrfToken:
+      type: string
+SetupState:
+  type: object
+  additionalProperties: false
+  required:
+  - setupRequired
+  properties:
+    setupRequired:
+      type: boolean
+IssueToken:
+  type: object
+  additionalProperties: false
+  required:
+  - name
+  properties:
+    name:
+      $ref: ../schemas/common.yaml#/Name
+    permissions:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Permission
+      uniqueItems: true
+      default:
+      - read
+    expiresAt:
+      anyOf:
+      - type: string
+        format: date-time
+      - type: 'null'
+AgentToken:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - revision
+  - name
+  - permissions
+  - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    revision:
+      $ref: ../schemas/common.yaml#/Revision
+    name:
+      $ref: ../schemas/common.yaml#/Name
+    permissions:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Permission
+      uniqueItems: true
+      default:
+      - read
+    expiresAt:
+      anyOf:
+      - type: string
+        format: date-time
+      - type: 'null'
+    lastUsedAt:
+      anyOf:
+      - type: string
+        format: date-time
+      - type: 'null'
+    createdAt:
+      type: string
+      format: date-time
+IssuedToken:
+  type: object
+  additionalProperties: false
+  required:
+  - token
+  - secret
+  properties:
+    token:
+      $ref: ../schemas/access.yaml#/AgentToken
+    secret:
+      type: string
+      pattern: '^idea_journal_'
+      description: Returned only once.

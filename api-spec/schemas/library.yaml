@@ -1,0 +1,399 @@
+NewTag:
+  type: object
+  additionalProperties: false
+  required:
+  - name
+  properties:
+    name:
+      $ref: ../schemas/common.yaml#/Name
+    color:
+      type: string
+      pattern: ^#[0-9a-fA-F]{6}$
+EditTag:
+  type: object
+  additionalProperties: false
+  properties:
+    name:
+      $ref: ../schemas/common.yaml#/Name
+    color:
+      anyOf:
+      - type: string
+        pattern: ^#[0-9a-fA-F]{6}$
+      - type: 'null'
+  minProperties: 1
+Tag:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - revision
+  - name
+  - usageCount
+  properties:
+    id:
+      type: string
+      format: uuid
+    revision:
+      $ref: ../schemas/common.yaml#/Revision
+    name:
+      $ref: ../schemas/common.yaml#/Name
+    color:
+      type: string
+      pattern: ^#[0-9a-fA-F]{6}$
+    usageCount:
+      type: integer
+      minimum: 0
+MergeTags:
+  type: object
+  additionalProperties: false
+  required:
+  - destinationId
+  - destinationRevision
+  properties:
+    destinationId:
+      type: string
+      format: uuid
+    destinationRevision:
+      $ref: ../schemas/common.yaml#/Revision
+Filters:
+  type: object
+  additionalProperties: false
+  properties:
+    q:
+      type: string
+      minLength: 1
+      description: Search all Idea text, sources, Alternatives, classifications and decision notes.
+    status:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Status
+      uniqueItems: true
+    priority:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Priority
+      uniqueItems: true
+    favorite:
+      type: boolean
+    purpose:
+      $ref: ../schemas/common.yaml#/Purposes
+    tag:
+      $ref: ../schemas/common.yaml#/Ids
+    tagMatch:
+      type: string
+      enum:
+      - all
+      - any
+      default: all
+    excludeTag:
+      $ref: ../schemas/common.yaml#/Ids
+    hasMockup:
+      type: boolean
+    hasResearch:
+      type: boolean
+    hasCompetition:
+      type: boolean
+    unseen:
+      type: boolean
+    hasReviewDate:
+      type: boolean
+    reviewDue:
+      description: True matches reviews scheduled for today or earlier. False matches future or unscheduled reviews.
+      type: boolean
+    trashed:
+      type: boolean
+      default: false
+    untouchedDays:
+      type: integer
+      minimum: 1
+    createdFrom:
+      type: string
+      format: date-time
+    createdUntil:
+      type: string
+      format: date-time
+    updatedFrom:
+      type: string
+      format: date-time
+    updatedUntil:
+      type: string
+      format: date-time
+    researchedFrom:
+      type: string
+      format: date-time
+    researchedUntil:
+      type: string
+      format: date-time
+    monthlySearchesMin:
+      type: integer
+      minimum: 0
+    monthlySearchesMax:
+      type: integer
+      minimum: 0
+    interestMin:
+      $ref: ../schemas/common.yaml#/Score
+    interestMax:
+      $ref: ../schemas/common.yaml#/Score
+    severityMin:
+      $ref: ../schemas/common.yaml#/Score
+    severityMax:
+      $ref: ../schemas/common.yaml#/Score
+    feasibilityMin:
+      $ref: ../schemas/common.yaml#/Score
+    feasibilityMax:
+      $ref: ../schemas/common.yaml#/Score
+    impactMin:
+      $ref: ../schemas/common.yaml#/Score
+    impactMax:
+      $ref: ../schemas/common.yaml#/Score
+    confidenceMin:
+      $ref: ../schemas/common.yaml#/Score
+    confidenceMax:
+      $ref: ../schemas/common.yaml#/Score
+    effortMin:
+      $ref: ../schemas/common.yaml#/Score
+    effortMax:
+      $ref: ../schemas/common.yaml#/Score
+    sort:
+      type: string
+      enum:
+      - manual
+      - title
+      - priority
+      - createdAt
+      - updatedAt
+      - lastWorkedAt
+      - edits30d
+      - researchedAt
+      - monthlySearches
+      - interest
+      - severity
+      - feasibility
+      - impact
+      - confidence
+      - effort
+    order:
+      type: string
+      enum:
+      - asc
+      - desc
+NewView:
+  type: object
+  additionalProperties: false
+  required:
+  - name
+  - filters
+  properties:
+    name:
+      $ref: ../schemas/common.yaml#/Name
+    filters:
+      $ref: ../schemas/library.yaml#/Filters
+    display:
+      type: object
+      additionalProperties: true
+      description: Client display preferences, including visible columns and density.
+EditView:
+  type: object
+  additionalProperties: false
+  properties:
+    name:
+      $ref: ../schemas/common.yaml#/Name
+    filters:
+      $ref: ../schemas/library.yaml#/Filters
+    display:
+      type: object
+      additionalProperties: true
+      description: Client display preferences, including visible columns and density.
+  minProperties: 1
+SavedView:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - revision
+  - name
+  - filters
+  properties:
+    id:
+      type: string
+      format: uuid
+    revision:
+      $ref: ../schemas/common.yaml#/Revision
+    name:
+      $ref: ../schemas/common.yaml#/Name
+    filters:
+      $ref: ../schemas/library.yaml#/Filters
+    display:
+      type: object
+      additionalProperties: true
+      description: Client display preferences, including visible columns and density.
+NewRelationship:
+  type: object
+  additionalProperties: false
+  required:
+  - targetId
+  - kind
+  properties:
+    targetId:
+      type: string
+      format: uuid
+    kind:
+      type: string
+      enum:
+      - related_to
+      - depends_on
+      - alternative_to
+      - inspired_by
+      - duplicate_of
+Relationship:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - revision
+  - ideaId
+  - targetId
+  - kind
+  properties:
+    id:
+      type: string
+      format: uuid
+    revision:
+      $ref: ../schemas/common.yaml#/Revision
+    ideaId:
+      type: string
+      format: uuid
+    targetId:
+      type: string
+      format: uuid
+    kind:
+      type: string
+      enum:
+      - related_to
+      - depends_on
+      - alternative_to
+      - inspired_by
+      - duplicate_of
+NewAlternative:
+  type: object
+  additionalProperties: false
+  required:
+  - name
+  properties:
+    name:
+      $ref: ../schemas/common.yaml#/Name
+    website:
+      $ref: ../schemas/common.yaml#/Url
+    description:
+      $ref: ../schemas/common.yaml#/Markdown
+    pricing:
+      $ref: ../schemas/common.yaml#/Markdown
+EditAlternative:
+  type: object
+  additionalProperties: false
+  properties:
+    name:
+      $ref: ../schemas/common.yaml#/Name
+    website:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Url
+      - type: 'null'
+    description:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Markdown
+      - type: 'null'
+    pricing:
+      anyOf:
+      - $ref: ../schemas/common.yaml#/Markdown
+      - type: 'null'
+  minProperties: 1
+Alternative:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - revision
+  - name
+  properties:
+    id:
+      type: string
+      format: uuid
+    revision:
+      $ref: ../schemas/common.yaml#/Revision
+    name:
+      $ref: ../schemas/common.yaml#/Name
+    website:
+      $ref: ../schemas/common.yaml#/Url
+    description:
+      $ref: ../schemas/common.yaml#/Markdown
+    pricing:
+      $ref: ../schemas/common.yaml#/Markdown
+LinkAlternative:
+  type: object
+  additionalProperties: false
+  required:
+  - alternativeId
+  properties:
+    alternativeId:
+      type: string
+      format: uuid
+    strengths:
+      $ref: ../schemas/common.yaml#/Markdown
+    weaknesses:
+      $ref: ../schemas/common.yaml#/Markdown
+    differentiation:
+      $ref: ../schemas/common.yaml#/Markdown
+    notes:
+      $ref: ../schemas/common.yaml#/Markdown
+    sources:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Source
+EditCompetition:
+  type: object
+  additionalProperties: false
+  properties:
+    strengths:
+      $ref: ../schemas/common.yaml#/Markdown
+    weaknesses:
+      $ref: ../schemas/common.yaml#/Markdown
+    differentiation:
+      $ref: ../schemas/common.yaml#/Markdown
+    notes:
+      $ref: ../schemas/common.yaml#/Markdown
+    sources:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Source
+  minProperties: 1
+CompetitionEntry:
+  type: object
+  additionalProperties: false
+  required:
+  - id
+  - revision
+  - ideaId
+  - alternative
+  properties:
+    id:
+      type: string
+      format: uuid
+    revision:
+      $ref: ../schemas/common.yaml#/Revision
+    ideaId:
+      type: string
+      format: uuid
+    alternative:
+      $ref: ../schemas/library.yaml#/Alternative
+    strengths:
+      $ref: ../schemas/common.yaml#/Markdown
+    weaknesses:
+      $ref: ../schemas/common.yaml#/Markdown
+    differentiation:
+      $ref: ../schemas/common.yaml#/Markdown
+    notes:
+      $ref: ../schemas/common.yaml#/Markdown
+    sources:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Source

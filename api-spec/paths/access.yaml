@@ -1,0 +1,216 @@
+setup:
+  get:
+    tags:
+    - access
+    operationId: getSetup
+    summary: Check whether an owner exists
+    security: []
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/access.yaml#/SetupState
+      default:
+        $ref: ../responses.yaml#/default
+  post:
+    tags:
+    - access
+    operationId: createOwner
+    summary: Create the sole owner
+    security: []
+    description: Available on first run only. Subsequent requests return 409.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/access.yaml#/Credentials
+    responses:
+      '201':
+        description: Created
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/access.yaml#/Session
+        headers:
+          Set-Cookie:
+            schema:
+              type: string
+            description: HttpOnly, SameSite=Strict owner session. Secure when using HTTPS.
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+session:
+  post:
+    tags:
+    - access
+    operationId: login
+    summary: Sign in
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/access.yaml#/Credentials
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/access.yaml#/Session
+        headers:
+          Set-Cookie:
+            schema:
+              type: string
+            description: HttpOnly, SameSite=Strict owner session. Secure when using HTTPS.
+      '401':
+        $ref: ../responses.yaml#/E401
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+  get:
+    tags:
+    - access
+    operationId: getSession
+    summary: Read the current session
+    security:
+    - ownerSession: []
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/access.yaml#/Session
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      default:
+        $ref: ../responses.yaml#/default
+  delete:
+    tags:
+    - access
+    operationId: logout
+    summary: Sign out and expire the session
+    security:
+    - ownerSession: []
+    parameters:
+    - $ref: ../parameters/common.yaml#/CSRF
+    responses:
+      '204':
+        description: Completed
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+tokens:
+  get:
+    tags:
+    - access
+    operationId: listTokens
+    summary: List named tokens without secrets
+    security:
+    - ownerSession: []
+    parameters:
+    - $ref: ../parameters/common.yaml#/Page
+    - $ref: ../parameters/common.yaml#/Size
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/pages.yaml#/AgentTokenPage
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+  post:
+    tags:
+    - access
+    operationId: issueToken
+    summary: Issue a token
+    security:
+    - ownerSession: []
+    description: Reveal the secret once. Omitted permissions default to read. Names must be unique among unrevoked tokens. Expiration, when provided, must be in the future.
+    parameters:
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/access.yaml#/IssueToken
+    responses:
+      '201':
+        description: Created
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/access.yaml#/IssuedToken
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+tokens-id:
+  parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  delete:
+    tags:
+    - access
+    operationId: revokeToken
+    summary: Revoke an agent token immediately
+    security:
+    - ownerSession: []
+    parameters:
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    responses:
+      '204':
+        description: Completed
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default

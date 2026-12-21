@@ -1,0 +1,5 @@
+moveBefore:
+  summary: Place the dragged Idea above another Idea
+  value:
+    anchorId: 7ed7b73c-52e5-4db4-b4ac-a85290fb2588
+    placement: before

@@ -1,0 +1,622 @@
+ideas:
+  get:
+    tags:
+    - ideas
+    operationId: listIdeas
+    summary: Search and filter Ideas
+    x-agent-permissions-any-of:
+    - read
+    description: AND across fields, OR within a field except tags (all by default). Exclusions always win.
+      Repeat array parameters. Date bounds are inclusive from and exclusive until. Numeric bounds are inclusive.
+      Default updatedAt descending, nulls last, UUID breaks ties. Monthly searches use only the latest primary
+      pair. Trash is excluded unless requested. For Home, sort by lastWorkedAt for recent work or
+      edits30d for most active. untouchedDays measures inactivity since lastWorkedAt.
+    parameters:
+    - $ref: ../parameters/common.yaml#/FilterQ
+    - $ref: ../parameters/common.yaml#/FilterStatus
+    - $ref: ../parameters/common.yaml#/FilterPriority
+    - $ref: ../parameters/common.yaml#/FilterFavorite
+    - $ref: ../parameters/common.yaml#/FilterPurpose
+    - $ref: ../parameters/common.yaml#/FilterTag
+    - $ref: ../parameters/common.yaml#/FilterTagMatch
+    - $ref: ../parameters/common.yaml#/FilterExcludeTag
+    - $ref: ../parameters/common.yaml#/FilterHasMockup
+    - $ref: ../parameters/common.yaml#/FilterHasResearch
+    - $ref: ../parameters/common.yaml#/FilterHasCompetition
+    - $ref: ../parameters/common.yaml#/FilterUnseen
+    - $ref: ../parameters/common.yaml#/FilterReviewDue
+    - name: timeZone
+      in: query
+      description: IANA time zone for reviewDue. Defaults to UTC.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+    - name: hasReviewDate
+      in: query
+      description: Match Ideas with a scheduled review, or send false to find unscheduled Ideas.
+      schema:
+        type: boolean
+    - $ref: ../parameters/common.yaml#/FilterTrashed
+    - $ref: ../parameters/common.yaml#/FilterUntouchedDays
+    - $ref: ../parameters/common.yaml#/FilterCreatedFrom
+    - $ref: ../parameters/common.yaml#/FilterCreatedUntil
+    - $ref: ../parameters/common.yaml#/FilterUpdatedFrom
+    - $ref: ../parameters/common.yaml#/FilterUpdatedUntil
+    - $ref: ../parameters/common.yaml#/FilterResearchedFrom
+    - $ref: ../parameters/common.yaml#/FilterResearchedUntil
+    - $ref: ../parameters/common.yaml#/FilterMonthlySearchesMin
+    - $ref: ../parameters/common.yaml#/FilterMonthlySearchesMax
+    - $ref: ../parameters/common.yaml#/FilterInterestMin
+    - $ref: ../parameters/common.yaml#/FilterInterestMax
+    - $ref: ../parameters/common.yaml#/FilterSeverityMin
+    - $ref: ../parameters/common.yaml#/FilterSeverityMax
+    - $ref: ../parameters/common.yaml#/FilterFeasibilityMin
+    - $ref: ../parameters/common.yaml#/FilterFeasibilityMax
+    - $ref: ../parameters/common.yaml#/FilterImpactMin
+    - $ref: ../parameters/common.yaml#/FilterImpactMax
+    - $ref: ../parameters/common.yaml#/FilterConfidenceMin
+    - $ref: ../parameters/common.yaml#/FilterConfidenceMax
+    - $ref: ../parameters/common.yaml#/FilterEffortMin
+    - $ref: ../parameters/common.yaml#/FilterEffortMax
+    - $ref: ../parameters/common.yaml#/FilterSort
+    - $ref: ../parameters/common.yaml#/FilterOrder
+    - $ref: ../parameters/common.yaml#/Page
+    - $ref: ../parameters/common.yaml#/Size
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/pages.yaml#/IdeaSummaryPage
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+  post:
+    tags:
+    - ideas
+    operationId: createIdea
+    summary: Capture an Idea
+    x-agent-permissions-any-of:
+    - write
+    parameters:
+    - $ref: ../parameters/common.yaml#/Key
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/ideas.yaml#/NewIdea
+          examples:
+            titleOnly:
+              $ref: ../examples/capture.yaml#/titleOnly
+            link:
+              $ref: ../examples/capture.yaml#/link
+            quotation:
+              $ref: ../examples/capture.yaml#/quotation
+    responses:
+      '201':
+        description: Created
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ideas.yaml#/Idea
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+ideas-random:
+  get:
+    tags:
+    - ideas
+    operationId: randomIdea
+    summary: Pick a random active Idea
+    x-agent-permissions-any-of:
+    - read
+    description: Returns 404 if the active library is empty.
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ideas.yaml#/IdeaSummary
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      default:
+        $ref: ../responses.yaml#/default
+ideas-compare:
+  get:
+    tags:
+    - ideas
+    operationId: compareIdeas
+    summary: Compare two to four Ideas
+    x-agent-permissions-any-of:
+    - read
+    description: Return in request order. Keep unknown metrics absent. Compare pinned supporting and contradicting
+      findings first, falling back to the latest finding on each unpinned side. Order findings by updatedAt descending, breaking ties by ID.
+    parameters:
+    - name: ids
+      in: query
+      required: true
+      schema:
+        type: array
+        items:
+          type: string
+          format: uuid
+        minItems: 2
+        maxItems: 4
+        uniqueItems: true
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../schemas/ideas.yaml#/Idea
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+ideas-bulk-edit:
+  post:
+    tags:
+    - ideas
+    operationId: bulkEdit
+    summary: Apply a bulk edit action
+    x-agent-permissions-any-of:
+    - write
+    description: Allowed actions are add_tags, remove_tags, status, priority, favorite. Return one result per
+      input. Check each revision and log successes separately.
+    parameters:
+    - $ref: ../parameters/common.yaml#/Key
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/ideas.yaml#/BulkEdit
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../schemas/ideas.yaml#/BulkResult
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+ideas-bulk-trash:
+  post:
+    tags:
+    - ideas
+    operationId: bulkTrash
+    summary: Apply a bulk trash action
+    x-agent-permissions-any-of:
+    - delete
+    description: Return one result per input. Check each revision and log successes
+      separately.
+    parameters:
+    - $ref: ../parameters/common.yaml#/Key
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/ideas.yaml#/BulkTrash
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../schemas/ideas.yaml#/BulkResult
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+ideas-bulk-restore:
+  post:
+    tags:
+    - ideas
+    operationId: bulkRestore
+    summary: Apply a bulk restore action
+    x-agent-permissions-any-of:
+    - write
+    description: Return one result per input. Check each revision and log
+      successes separately.
+    parameters:
+    - $ref: ../parameters/common.yaml#/Key
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/ideas.yaml#/BulkRestore
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../schemas/ideas.yaml#/BulkResult
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+ideas-ideaId:
+  parameters:
+  - name: ideaId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  get:
+    tags:
+    - ideas
+    operationId: getIdea
+    summary: Read complete Idea with research and attachment metadata
+    x-agent-permissions-any-of:
+    - read
+    description: Reads do not change catch-up progress. Binary content is downloaded separately.
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ideas.yaml#/Idea
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      default:
+        $ref: ../responses.yaml#/default
+  patch:
+    tags:
+    - ideas
+    operationId: editIdea
+    summary: Edit selected fields
+    x-agent-permissions-any-of:
+    - write
+    description: Scores merge by dimension. Omit a dimension to preserve it or send null to clear it. Only a mockup belonging to this Idea can be its cover. Explicit null clears a nullable property. Supplying researchTasks replaces the checklist under If-Match. Omit it to preserve the list or send an empty array to clear it.
+    parameters:
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/ideas.yaml#/EditIdea
+          examples:
+            scheduleReview:
+              $ref: ../examples/updates.yaml#/scheduleReview
+            clearReview:
+              $ref: ../examples/updates.yaml#/clearReview
+            implementation:
+              $ref: ../examples/research.yaml#/implementation
+            checklist:
+              $ref: ../examples/research.yaml#/checklist
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ideas.yaml#/Idea
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+  delete:
+    tags:
+    - ideas
+    operationId: trashIdea
+    summary: Move to Trash without expiry
+    x-agent-permissions-any-of:
+    - delete
+    parameters:
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    responses:
+      '204':
+        description: Completed
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+ideas-ideaId-status:
+  parameters:
+  - name: ideaId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  post:
+    tags:
+    - ideas
+    operationId: changeStatus
+    summary: Change status and append a decision
+    x-agent-permissions-any-of:
+    - write
+    description: All transitions permitted. A review date can be set for any status. Omit reviewDate to preserve the date or send null to clear it.
+    parameters:
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/Key
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/ideas.yaml#/ChangeStatus
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ideas.yaml#/Idea
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+ideas-ideaId-history:
+  parameters:
+  - name: ideaId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  get:
+    tags:
+    - ideas
+    operationId: listDecisions
+    summary: Read chronological decision history
+    x-agent-permissions-any-of:
+    - read
+    parameters:
+    - $ref: ../parameters/common.yaml#/Page
+    - $ref: ../parameters/common.yaml#/Size
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/pages.yaml#/DecisionPage
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+ideas-ideaId-restore:
+  parameters:
+  - name: ideaId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  post:
+    tags:
+    - ideas
+    operationId: restoreIdea
+    summary: Restore an Idea from Trash
+    x-agent-permissions-any-of:
+    - write
+    parameters:
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/Key
+    - $ref: ../parameters/common.yaml#/CSRF
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ideas.yaml#/Idea
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+ideas-ideaId-permanent:
+  parameters:
+  - name: ideaId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  delete:
+    tags:
+    - ideas
+    operationId: purgeIdea
+    summary: Permanently remove a trashed Idea
+    x-agent-permissions-any-of:
+    - permanent_delete
+    description: Only available in Trash. Preserve shared tags and Alternatives.
+    parameters:
+    - $ref: ../parameters/common.yaml#/ConfirmPermanent
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    responses:
+      '204':
+        description: Completed
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+ideas-ideaId-position:
+  put:
+    tags: [ideas]
+    operationId: moveIdea
+    summary: Move an Idea in the manual library order
+    description: >-
+      Send the quoted orderRevision from listIdeas as If-Match. Move the active Idea immediately
+      before or after a distinct active anchor, including when viewing a filtered page.
+      Preserve the relative order of every other Idea. The order revision advances on
+      membership or position changes. New Ideas start at the top. Return the resulting
+      order revision. Record the move without changing Idea content or catch-up progress.
+    x-agent-permissions-any-of: [write]
+    parameters:
+    - name: ideaId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/ideas.yaml#/MoveIdea
+          examples:
+            moveBefore:
+              $ref: ../examples/order.yaml#/moveBefore
+    responses:
+      '200':
+        description: Current manual order revision
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/Revision
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '412':
+        $ref: ../responses.yaml#/E412
+      '422':
+        $ref: ../responses.yaml#/E422
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default

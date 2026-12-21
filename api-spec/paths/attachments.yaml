@@ -1,0 +1,262 @@
+ideas-ideaId-attachments:
+  parameters:
+  - name: ideaId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  get:
+    tags:
+    - attachments
+    operationId: listAttachments
+    summary: List links and files
+    x-agent-permissions-any-of:
+    - read
+    parameters:
+    - name: findingId
+      in: query
+      required: false
+      schema:
+        type: string
+        format: uuid
+    - $ref: ../parameters/common.yaml#/Page
+    - $ref: ../parameters/common.yaml#/Size
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/pages.yaml#/AttachmentPage
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+  post:
+    tags:
+    - attachments
+    operationId: uploadAttachment
+    summary: Upload an attachment
+    x-agent-permissions-any-of:
+    - write
+    parameters:
+    - $ref: ../parameters/common.yaml#/Key
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            $ref: ../schemas/research.yaml#/Upload
+    responses:
+      '201':
+        description: Created
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/research.yaml#/Attachment
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+ideas-ideaId-attachments-links:
+  parameters:
+  - name: ideaId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  post:
+    tags:
+    - attachments
+    operationId: addLink
+    summary: Save an external link without fetching it
+    x-agent-permissions-any-of:
+    - write
+    parameters:
+    - $ref: ../parameters/common.yaml#/Key
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/research.yaml#/NewLink
+    responses:
+      '201':
+        description: Created
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/research.yaml#/Attachment
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      default:
+        $ref: ../responses.yaml#/default
+ideas-ideaId-attachments-id:
+  parameters:
+  - name: ideaId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  get:
+    tags:
+    - attachments
+    operationId: getAttachment
+    summary: Get attachment metadata
+    x-agent-permissions-any-of:
+    - read
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/research.yaml#/Attachment
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      default:
+        $ref: ../responses.yaml#/default
+  patch:
+    tags:
+    - attachments
+    operationId: editAttachment
+    summary: Change caption or mockup designation
+    x-agent-permissions-any-of:
+    - write
+    parameters:
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/research.yaml#/EditAttachment
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/research.yaml#/Attachment
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+  delete:
+    tags:
+    - attachments
+    operationId: removeAttachment
+    summary: Delete a file or link
+    x-agent-permissions-any-of:
+    - permanent_delete
+    parameters:
+    - $ref: ../parameters/common.yaml#/ConfirmPermanent
+    - $ref: ../parameters/common.yaml#/Match
+    - $ref: ../parameters/common.yaml#/CSRF
+    responses:
+      '204':
+        description: Completed
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      '409':
+        $ref: ../responses.yaml#/E409
+      '422':
+        $ref: ../responses.yaml#/E422
+      '412':
+        $ref: ../responses.yaml#/E412
+      '428':
+        $ref: ../responses.yaml#/E428
+      default:
+        $ref: ../responses.yaml#/default
+ideas-ideaId-attachments-id-content:
+  parameters:
+  - name: ideaId
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+      format: uuid
+  get:
+    tags:
+    - attachments
+    operationId: downloadFile
+    summary: Download file contents
+    x-agent-permissions-any-of:
+    - read
+    description: Only uploaded files have contents. Serve external links as metadata.
+    responses:
+      '200':
+        description: OK
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      '401':
+        $ref: ../responses.yaml#/E401
+      '403':
+        $ref: ../responses.yaml#/E403
+      '404':
+        $ref: ../responses.yaml#/E404
+      default:
+        $ref: ../responses.yaml#/default

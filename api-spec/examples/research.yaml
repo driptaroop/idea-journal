@@ -1,0 +1,33 @@
+backlog:
+  summary: Record evidence against a manual process
+  value:
+    title: A weekly backlog leads to gaps
+    content: By the end of the week the participant had lost several receipts.
+    sources:
+      - name: Receipt backlog
+        quote: I only enter receipts on Fridays.
+    assessment: contradicts
+    pinned: false
+
+checklist:
+  summary: Record pending and completed research
+  value:
+    researchTasks:
+    - id: 8eb47f67-1d02-45a1-9608-4efbff59497d
+      title: Compare a week of manual entry with bank imports
+      done: false
+    - id: 59e6c6d4-07c4-48b2-80f8-8212500cb7ad
+      title: Interview a developer about logging expenses
+      done: true
+
+implementation:
+  summary: Plan the first release of a command-line tool
+  value:
+    implementation:
+      scope: Redact nested JSON fields from standard input.
+      approach: Stream JSON records through a Rust CLI with configurable field names.
+      acceptance: A fixture with nested tokens outputs no original secrets and remains valid JSON.
+      dependencies: Confirm supported log formats with the support team.
+      milestone: Test a release candidate on sample logs
+      targetDate: '2027-01-15'
+      repository: https://example.org/log-scrubber
