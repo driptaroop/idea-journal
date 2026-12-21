@@ -1,14 +1,85 @@
-# Idea Journal
+# ![Idea Journal](docs/images/banner.svg)
 
-Capture ideas, compare the evidence behind them and track what you decide to build. Each self-hosted installation has one owner and a private library.
+<p align="center">
+  <strong>A private place to decide which ideas are worth building.</strong><br>
+  Save a spark, collect evidence, and compare your options before you commit.
+</p>
 
-![Idea Journal brand preview](brand/preview.png)
+<p align="center">
+  <a href="https://github.com/driptaroop/idea-journal/actions/workflows/release.yml"><img alt="Release checks" src="https://github.com/driptaroop/idea-journal/actions/workflows/release.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/driptaroop/idea-journal/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/driptaroop/idea-journal?color=146354"></a>
+  <a href="LICENSE"><img alt="AGPL version 3" src="https://img.shields.io/badge/license-AGPLv3-AD391C"></a>
+</p>
 
-Start with [Docker](#run-with-docker), a [standalone executable](#run-a-standalone-executable) or a [source build](#build-the-packages). For a published version, download the file for your platform and its matching `.sha256` from the repository’s Releases page.
+<p align="center">
+  <a href="#install"><b>Install</b></a> ·
+  <a href="#tour">Tour</a> ·
+  <a href="docs/README.md">Documentation index</a> ·
+  <a href="api-spec/README.md">API</a> ·
+  <a href="#development">Contribute</a> ·
+  <a href="https://github.com/driptaroop/idea-journal/releases">Changelog</a>
+</p>
 
-## How it works
+[![Browse a personal library and preview Pocket ledger alongside the list](docs/images/library.png)](docs/images/library.png)
 
-A single Go process serves the UI, [API reference](http://127.0.0.1:8080/api/) and REST API. It stores records in SQLite and files on local disk. The app bundles its own fonts, scripts, styles and icons. It runs without internet access while your browser can reach the server.
+One self-hosted Go executable serves the web app, [interactive API reference](http://127.0.0.1:8080/api/) and REST API. Each installation has one owner. SQLite holds your records, uploaded files stay on disk, and the app includes its own fonts, scripts and icons. Your browser only needs a connection to your server.
+
+## Install
+
+Choose a file by **operating system first**, then processor. Download the matching checksum alongside the executable or archive. [See all release files](https://github.com/driptaroop/idea-journal/releases/latest).
+
+| Your system | Download | Verify |
+| --- | --- | --- |
+| **macOS · Apple Silicon** (M1, M2, M3 and later) | [macOS ARM64](https://github.com/driptaroop/idea-journal/releases/latest/download/idea-journal-darwin-arm64) | [SHA-256](https://github.com/driptaroop/idea-journal/releases/latest/download/idea-journal-darwin-arm64.sha256) |
+| Linux · Intel or AMD 64-bit | [Linux AMD64](https://github.com/driptaroop/idea-journal/releases/latest/download/idea-journal-linux-amd64) | [SHA-256](https://github.com/driptaroop/idea-journal/releases/latest/download/idea-journal-linux-amd64.sha256) |
+| Linux · ARM64 | [Linux ARM64](https://github.com/driptaroop/idea-journal/releases/latest/download/idea-journal-linux-arm64) | [SHA-256](https://github.com/driptaroop/idea-journal/releases/latest/download/idea-journal-linux-arm64.sha256) |
+| Windows · Intel or AMD 64-bit | [Windows x64](https://github.com/driptaroop/idea-journal/releases/latest/download/idea-journal-windows-amd64.exe) | [SHA-256](https://github.com/driptaroop/idea-journal/releases/latest/download/idea-journal-windows-amd64.exe.sha256) |
+| Docker · AMD64 | [Docker archive](https://github.com/driptaroop/idea-journal/releases/latest/download/idea-journal-docker-linux-amd64.tar) | [SHA-256](https://github.com/driptaroop/idea-journal/releases/latest/download/idea-journal-docker-linux-amd64.tar.sha256) |
+| Docker · ARM64 | [Docker archive](https://github.com/driptaroop/idea-journal/releases/latest/download/idea-journal-docker-linux-arm64.tar) | [SHA-256](https://github.com/driptaroop/idea-journal/releases/latest/download/idea-journal-docker-linux-arm64.tar.sha256) |
+
+### Run a standalone executable
+
+Run these commands from the download directory. For a build from source, see [Build the packages](#build-the-packages). These executables are unsigned.
+
+**macOS on Apple Silicon**
+
+```sh
+shasum -a 256 -c idea-journal-darwin-arm64.sha256 && \
+chmod +x idea-journal-darwin-arm64 && \
+./idea-journal-darwin-arm64 -data "$HOME/.idea-journal"
+```
+
+> [!TIP]
+> Seeing `exec format error` on a Mac? Darwin is the macOS build. Both Linux and macOS can run on ARM64, but Linux executables use the ELF format and macOS uses Mach-O.
+
+<details>
+<summary><strong>Linux on AMD64 or ARM64</strong></summary>
+
+```sh
+case "$(uname -m)" in
+  x86_64) binary=idea-journal-linux-amd64 ;;
+  aarch64|arm64) binary=idea-journal-linux-arm64 ;;
+  *) echo "Build from source for this processor" && exit 1 ;;
+esac
+sha256sum -c "$binary.sha256" && chmod +x "$binary" && "./$binary" -data "$HOME/.idea-journal"
+```
+
+</details>
+
+<details>
+<summary><strong>Windows x64 in PowerShell</strong></summary>
+
+```powershell
+$expected = (Get-Content .\idea-journal-windows-amd64.exe.sha256).Split(' ')[0]
+if ((Get-FileHash .\idea-journal-windows-amd64.exe).Hash -ne $expected) { throw "Checksum mismatch" }
+.\idea-journal-windows-amd64.exe -data "$HOME\.idea-journal"
+```
+
+</details>
+
+Open **[Idea Journal](http://127.0.0.1:8080/)** and create your owner account. Keep the installation on loopback until setup is complete. Always use the same data directory when you restart.
+
+The default address is [127.0.0.1:8080](http://127.0.0.1:8080/). Use `-listen 127.0.0.1:8081` for a second installation with a separate data directory. Without `-data`, storage defaults to `.idea-journal` relative to the working directory. Reuse the same directory on restart. Each upload is limited to 32 MiB. External links remain references.
 
 ## Run with Docker
 
@@ -26,41 +97,44 @@ Open [the application](http://127.0.0.1:8080/) and create the owner account. The
 
 For an HTTPS reverse proxy, keep the host port on loopback, preserve the original Host header and add `-listen 0.0.0.0:8080 -data /data -secure-cookie` after the image name. These flags replace the container defaults. The process serves plain HTTP. Use the HTTPS URL for sign-in when secure cookies are enabled.
 
-## Run a standalone executable
-
-Choose `idea-journal-linux-amd64`, `idea-journal-linux-arm64`, `idea-journal-darwin-arm64` for Apple Silicon, or `idea-journal-windows-amd64.exe`. Each has a matching `.sha256` file. From the directory containing the Linux AMD64 build, run
-
-```sh
-sha256sum -c idea-journal-linux-amd64.sha256
-chmod +x idea-journal-linux-amd64
-./idea-journal-linux-amd64 -data "$HOME/.idea-journal"
-```
-
-On macOS use `shasum -a 256 -c idea-journal-darwin-arm64.sha256`, then make the file executable and run it. On Windows check `Get-FileHash .\idea-journal-windows-amd64.exe` against its checksum and start `.\idea-journal-windows-amd64.exe -data "$HOME\.idea-journal"` in PowerShell. The executables are unsigned.
-
-The default address is [127.0.0.1:8080](http://127.0.0.1:8080/). Use `-listen 127.0.0.1:8081` for a second installation with a separate data directory. Without `-data`, storage defaults to `.idea-journal` relative to the working directory. Reuse the same directory on restart. Each upload is limited to 32 MiB. External links remain references.
-
-## Upgrade and recover
-
-Stop the old server. Keep the old executable or container and a private copy of the complete stopped data directory or a volume snapshot. Before starting the new version, verify that the existing library file is named `idea-journal.db`. If it has an older filename, rename it in the stopped working copy. Leave `uploads/` beside it. Pass this directory explicitly with `-data` or mount the existing volume at `/data`. Starting with an empty directory opens first-time setup.
-
-Sign in again after the name change. Replace any previous agent credentials in Agent access and update the companion skill and environment variables. New bearer secrets start with `idea_journal_`. Open Home at the same address in the original browser profile to recover drafts. Browsers that can list IndexedDB databases copy the current owner’s drafts once when there is a single matching earlier store. Keep the originals until you verify the copy. Browser preferences and prototype samples use new storage keys.
-
-Start the new version against the same directory or volume. Never run two processes on the same data. The server migrates older databases at startup. Verify sign-in, a known Idea and an attachment. To roll back, stop the new server and restore both the previous executable or container and its matching data snapshot. Keep the failed installation separate until you verify the restore.
-
-To reset the password, run the executable with `-reset-password` and the same `-data` path. For Docker, stop the container, run `docker run --rm -it -v idea-journal-data:/data idea-journal:local-amd64 -data /data -reset-password` with the matching image, then start the original container. This prompts for the new password and revokes existing browser sessions.
-
 ## Build the packages
 
-Use Go 1.27, Node.js 24 or newer, npm and, for images, Docker with Buildx and Bash with sha256sum. From the repository root, run
+For a native build, install Go 1.27, Node.js 24 or newer and npm. From the repository root, run
 
 ```sh
 npm ci
-npm run release
-bash scripts/docker.sh
+npm run build
+./build/m6/idea-journal -data "$HOME/.idea-journal"
 ```
 
-The output directory is `build/release/`. Use `bash scripts/docker.sh arm64` or `bash scripts/docker.sh amd64` to build one image. To build just the local application, run `npm run build` then `./build/m6/idea-journal` from the repository root.
+On Windows, start `./build/m6/idea-journal.exe`. To compile all four platforms, use `npm run release`. On an Apple Silicon Mac the matching executable is `./build/release/idea-journal-darwin-arm64`.
+
+For Docker archives run `bash scripts/docker.sh` after `npm run release`. This requires Docker with Buildx, Bash and `sha256sum`. Pass `arm64` or `amd64` to build one image. Find all packages under `build/release/`.
+
+## Tour
+
+| **Review what changed** | **Record what you learned** |
+| --- | --- |
+| [![Home in dark mode with daily activity, upcoming reviews and a resurfaced idea](docs/images/home.png)](docs/images/home.png) | [![A research finding about why participants stopped logging purchases](docs/images/research.png)](docs/images/research.png) |
+| Track activity, revisit a neglected idea or pick up a scheduled review. | Connect findings to interviews, attach files and record measurements. Keep open questions in the to-do list. |
+
+### Decide what to build
+
+Compare two to four ideas side by side. Check supporting evidence, objections and costs, then save the reason for your decision and outline the implementation.
+
+[![Three ideas compared by supporting evidence and research metrics](docs/images/compare.png)](docs/images/compare.png)
+
+### Take it with you
+
+Use the same library on your phone. Capture a link, look up an idea or write a finding while the conversation is fresh.
+
+<p align="center">
+  <img width="30%" src="docs/images/mobile-home.png" alt="Review reminders and daily activity on mobile">
+  <img width="30%" src="docs/images/mobile-library.png" alt="Browse and filter ideas on mobile">
+  <img width="30%" src="docs/images/mobile-research.png" alt="Read and add research findings on mobile">
+</p>
+
+The screenshots show fictional data. A new installation starts with an empty library.
 
 ## Reading and comparing Ideas
 
@@ -97,6 +171,16 @@ Download the [companion skill](skills/idea-journal-research/SKILL.md) from Agent
 
 Review agent edits on [Changes](http://127.0.0.1:8080/changes). Previewing a group keeps it unread. Opening the Idea acknowledges that snapshot across your signed-in sessions.
 
+## Upgrade and recover
+
+Stop the old server. Keep the old executable or container and a private copy of the complete stopped data directory or a volume snapshot. Before starting the new version, verify that the existing library file is named `idea-journal.db`. If it has an older filename, rename it in the stopped working copy. Leave `uploads/` beside it. Pass this directory explicitly with `-data` or mount the existing volume at `/data`. Starting with an empty directory opens first-time setup.
+
+Sign in again after the name change. Replace any previous agent credentials in Agent access and update the companion skill and environment variables. New bearer secrets start with `idea_journal_`. Open Home at the same address in the original browser profile to recover drafts. Browsers that can list IndexedDB databases copy the current owner’s drafts once when there is a single matching earlier store. Keep the originals until you verify the copy. Browser preferences and prototype samples use new storage keys.
+
+Start the new version against the same directory or volume. Never run two processes on the same data. The server migrates older databases at startup. Verify sign-in, a known Idea and an attachment. To roll back, stop the new server and restore both the previous executable or container and its matching data snapshot. Keep the failed installation separate until you verify the restore.
+
+To reset the password, run the executable with `-reset-password` and the same `-data` path. For Docker, stop the container, run `docker run --rm -it -v idea-journal-data:/data idea-journal:local-amd64 -data /data -reset-password` with the matching image, then start the original container. This prompts for the new password and revokes existing browser sessions.
+
 ## Development
 
 - `npm run build` generates Go and TypeScript bindings, bundles the UI and API reference, then builds the executable. Run it before using `go test ./...` under `backend/` on a fresh checkout. The embedded web directory and generated contract files are ignored.
@@ -104,7 +188,7 @@ Review agent edits on [Changes](http://127.0.0.1:8080/changes). Previewing a gro
 - `npm run coverage` measures server and browser coverage and enforces the [minimums](docs/testing.md).
 - `npm run prototype` starts the design prototype on port 5173. Its data and demo account are independent of the owner installation.
 
-See the [contribution guide](CONTRIBUTING.md), [architecture decisions](docs/adr/), [security policy](SECURITY.md) and [release checklist](docs/publishing.md).
+See the [contribution guide](CONTRIBUTING.md), [architecture decisions](docs/adr/), [security policy](SECURITY.md) and [release process](docs/publishing.md).
 
 ## License
 

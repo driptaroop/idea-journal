@@ -57,3 +57,16 @@ for (const platform of target === "all" ? targets : [target]) {
   if (platform) writeFileSync(path + ".sha256", sum);
 }
 if (target === "all") writeFileSync(resolve(out, "SHA256SUMS"), sums.join(""));
+
+// Make the host binary easy to identify after a cross-platform build.
+const hostOS = process.platform === "win32" ? "windows" : process.platform;
+const hostArch = process.arch === "x64" ? "amd64" : process.arch;
+const host = hostOS + "-" + hostArch;
+if (
+  !target ||
+  (targets.includes(host) && (target === "all" || target === host))
+) {
+  const name = target ? "release/idea-journal-" + host : "m6/idea-journal";
+  const suffix = hostOS === "windows" ? ".exe" : "";
+  console.log("Run on this computer with ./build/" + name + suffix);
+}
