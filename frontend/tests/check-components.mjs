@@ -124,9 +124,9 @@ const bundle = await build({
   logLevel: "error",
   build: {
     write: false,
-    rollupOptions: {
+    rolldownOptions: {
       input: "frontend/tests/components.jsx",
-      output: { inlineDynamicImports: true },
+      output: { codeSplitting: false },
     },
   },
 });

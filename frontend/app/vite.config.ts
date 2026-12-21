@@ -16,7 +16,10 @@ export default defineConfig({
           type: "asset",
           fileName: "skills/idea-journal-research/SKILL.md",
           source: readFileSync(
-            new URL("../../skills/idea-journal-research/SKILL.md", import.meta.url),
+            new URL(
+              "../../skills/idea-journal-research/SKILL.md",
+              import.meta.url,
+            ),
           ),
         });
       },
@@ -24,9 +27,18 @@ export default defineConfig({
   ],
   publicDir: "../prototype/public",
   build: {
-    rollupOptions: {
+    // Preserve native light-dark() so a manual theme overrides the system.
+    cssTarget: ["chrome123", "firefox120", "safari17.5"],
+    rolldownOptions: {
       output: {
-        manualChunks: { react: ["react", "react-dom", "react-dom/client"] },
+        codeSplitting: {
+          groups: [
+            {
+              name: "react",
+              test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+            },
+          ],
+        },
       },
     },
     outDir: "../../backend/cmd/idea-journal/web",

@@ -8,7 +8,13 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # openapi-typescript 7 requires TypeScript 5. Revisit with its next major.
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
     groups:
+      vite:
+        patterns: ["vite", "@vitejs/plugin-react"]
       development:
         update-types: [minor, patch]
   - package-ecosystem: gomod

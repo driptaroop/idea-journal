@@ -88,16 +88,25 @@ try {
     "idea_journal_session",
   );
   await snap("empty");
+  const background = () =>
+    page
+      .locator("body")
+      .evaluate((body) => getComputedStyle(body).backgroundColor);
+  const lightBackground = await background();
   const theme = page.getByRole("radiogroup", { name: "Theme" });
   await theme.getByRole("radio", { name: "Dark" }).check();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.reload();
   await expect(theme.getByRole("radio", { name: "Dark" })).toBeChecked();
+  const darkBackground = await background();
+  expect(darkBackground).not.toBe(lightBackground);
   await theme.getByRole("radio", { name: "Dark" }).press("ArrowLeft");
   await expect(theme.getByRole("radio", { name: "Light" })).toBeChecked();
+  await expect.poll(background).toBe(lightBackground);
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
   await theme.getByRole("radio", { name: "System" }).check();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "system");
+  await expect.poll(background).toBe(darkBackground);
   await snap("theme-system-dark");
   await page.emulateMedia({
     reducedMotion: "no-preference",

@@ -2,6 +2,7 @@
   "name": "idea-journal",
   "license": "AGPL-3.0-only",
   "private": true,
+  "type": "module",
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@dnd-kit/core": "^6.3.1",
@@ -22,7 +23,7 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^5.2.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "idb-keyval": "^6.3.0",
     "istanbul-lib-coverage": "^3.2.2",
     "istanbul-lib-instrument": "^6.0.3",
@@ -40,7 +41,7 @@
     "swagger-ui-dist": "^5.36.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
-    "vite": "^7.3.8"
+    "vite": "^8.4.5"
   },
   "dependencies": {
     "motion": "^15.0.3"
