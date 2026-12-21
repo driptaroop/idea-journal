@@ -1,37 +1,22 @@
-# Publishing Idea Journal
+# Automated releases
 
-## First push
+Each push to [`main`](https://github.com/driptaroop/idea-journal/tree/main) in the public repository starts [Release checks](../.github/workflows/release.yml). Pull requests and manual runs exercise the same checks without publishing. The private development workspace has no release role.
 
-Use the clean source checkout on `main`. Review the tracked files and commit history before adding a remote. The repository should contain the app, tests, documentation and build tools. Keep working notes, editor settings, personal agent configurations, exports and installation data private. Never push a development history that contains private material.
+## Before merging
 
-```sh
-git status --short
-git log --oneline --all
-git ls-files
-npm ci
-npx playwright install chromium
-npm test
-npm run coverage
-```
+- Review the diff, including the lockfile, examples, workflow and package contents. Use descriptive commit subjects. The release changelog includes non-merge commits since the preceding version.
+- Run the [test suite and coverage checks](testing.md). Run `bash scripts/test-publish.sh` on Linux to test the release process with temporary files and a local stand-in for GitHub.
+- Check **Coverage**, **linux-amd64**, **linux-arm64**, **darwin-arm64** and **windows-amd64**. Require those checks in a branch ruleset if you want to enforce them before merging.
+- For incompatible changes, document migration steps in the [upgrade guide](../README.md#upgrade-and-recover) before the merge.
 
-When ready, sign in with GitHub CLI and [create a repository from this checkout](https://cli.github.com/manual/gh_repo_create). The following command uploads the current branch to a new **private** repository under the signed-in account.
+## What gets published
 
-```sh
-gh repo create idea-journal --private --source=. --remote=origin --push
-```
+Only the publish job has write access. It waits for the coverage gate and all four native jobs. The Linux jobs also exercise the Docker images. The [publishing script](../scripts/publish.sh) verifies each package against the checksum produced by its native build and targets the exact tested commit.
 
-Before making the repository public, verify the [AGPLv3 license](../LICENSE) and review distribution terms and notices for bundled dependencies, fonts and artwork. Enable private vulnerability reporting where available. Review Actions permissions, runner availability and costs for the four platforms.
+The first version is `v1.0.0`. Each subsequent release increments the previous stable patch number. Release jobs are serialized. A rerun of an already released commit or its ancestor exits without creating another tag. A partially uploaded draft can be resumed for the same commit.
 
-## Merge checks
+The [latest release](https://github.com/driptaroop/idea-journal/releases/latest) contains four unsigned executables, two Docker archives, their individual checksums, `SHA256SUMS`, `LICENSE` and `CHANGELOG.md`. The release notes link to the corresponding source. [All releases](https://github.com/driptaroop/idea-journal/releases) form the project changelog.
 
-After the first successful [Release checks](../.github/workflows/release.yml) run, [protect the default branch](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule). Require a pull request and the **Coverage**, **linux-amd64**, **linux-arm64**, **darwin-arm64** and **windows-amd64** checks. Restrict creation and updates of `v*` tags to release maintainers. Verify that a failing check prevents merging. Branch and tag rules are repository settings.
+## Recovery
 
-The [coverage guide](testing.md) describes the minimums and reports. The native jobs build and exercise the packaged app, including startup and restart. Both Linux jobs test Docker, and Linux AMD64 runs the browser tests against the uninstrumented binary.
-
-## Release a version
-
-1. Confirm all checks are green on the intended commit on `main`. Review changes to the workflow and package contents.
-2. Choose an unused version. For example, run `git tag -a v1.0.0 -m "Idea Journal v1.0.0"` on the approved commit and `git push origin refs/tags/v1.0.0`.
-3. The tag push runs the complete workflow. Only the draft job receives write access. It waits for coverage and the four native jobs, downloads their artifacts, verifies six checksums and [creates a draft](https://cli.github.com/manual/gh_release_create) with generated notes. Manual workflow runs do not create releases.
-4. In Releases, verify the draft tag and notes, especially any migration steps. Expect four executables, two Docker archives, their individual checksums, `SHA256SUMS` and `LICENSE`. Check that the release links to the complete corresponding source for the tagged build. Download the assets to an empty folder and run `sha256sum -c SHA256SUMS` on Linux. Follow the [installation guide](../README.md) with a disposable data directory.
-5. Publish the draft manually after review. Keep the previous release available for rollback. If the run failed, inspect the logs and check for a partial draft before retrying. Never move a published tag.
+If a check fails, fix the failure or rerun the affected job for a transient error. A failed publish leaves the last published release available. Inspect the Actions log and any draft before retrying. Never move a published tag. To verify a download on Linux, put all six packages and `SHA256SUMS` in an empty directory and run `sha256sum -c SHA256SUMS`.

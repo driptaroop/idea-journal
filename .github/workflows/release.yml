@@ -2,8 +2,7 @@ name: Release checks
 
 on:
   push:
-    branches: [main, master]
-    tags: ["v*"]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -34,6 +33,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - run: bash scripts/test-publish.sh
       - run: npm run coverage
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -122,35 +122,28 @@ jobs:
           if-no-files-found: error
           compression-level: 1
 
-  draft:
-    name: Draft GitHub release
+  publish:
+    name: Publish GitHub release
     needs: [coverage, native]
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'driptaroop/idea-journal'
+    concurrency:
+      group: publish-main
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: idea-journal-*
           merge-multiple: true
           path: dist
-      - name: Verify the six release assets
-        working-directory: dist
-        shell: bash
-        run: |
-          set -euo pipefail
-          files=(idea-journal-{linux-amd64,linux-arm64,darwin-arm64,windows-amd64.exe,docker-linux-amd64.tar,docker-linux-arm64.tar})
-          for file in "${files[@]}"; do
-            test -s "$file"
-            sha256sum --check "$file.sha256"
-          done
-          sha256sum "${files[@]}" > SHA256SUMS
-      - name: Create a draft for maintainer review
-        working-directory: dist
+      - name: Verify packages, generate changelog and publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" idea-journal-* SHA256SUMS LICENSE \
-            --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes
+        run: bash scripts/publish.sh
