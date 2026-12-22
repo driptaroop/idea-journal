@@ -509,13 +509,31 @@
 .reader-about {
   max-width: 840px;
 }
+.reader-about :is(h1, h2) {
+  display: block;
+  text-wrap: balance;
+}
+.reader-about h1 {
+  margin-bottom: 12px;
+}
 .reader-about h2 {
-  margin-top: 32px;
+  margin: 30px 0 10px;
 }
 .reader-about p {
-  font-size: 18px;
-  line-height: 1.7;
-  margin-bottom: 18px;
+  font-size: clamp(16px, 1rem + 0.18vw, 18px);
+  line-height: 1.65;
+  text-wrap: pretty;
+  margin-bottom: 16px;
+}
+.reader-about .lead {
+  color: var(--muted);
+  text-wrap: balance;
+}
+/* Links in prose share their line with the surrounding sentence. */
+.live-page.reader-about p a {
+  display: inline;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 
 .reader-home {
