@@ -33,21 +33,49 @@ gh() {
     *) exit 1 ;;
   esac
 }
-export -f gh
+# Keep real credentials and the local Docker daemon out of the simulation.
+export GH_TOKEN=test-only GITHUB_ACTOR=tester
+docker() {
+  echo "$*" >> registry-calls
+  case "$1 $2" in
+    "login ghcr.io") test "$(cat)" = test-only ;;
+    "image inspect") echo "linux/${5##*-}" ;;
+    "buildx imagetools")
+      if [[ $3 == inspect ]]; then
+        echo '{"manifests":[{"platform":{"os":"linux","architecture":"amd64"}},{"platform":{"os":"linux","architecture":"arm64"}}]}'
+      fi ;;
+    "push --platform") test "${FAIL_PUSH:-}" != "$3" ;;
+    "load --input") test -s "$3" ;;
+    "tag "*) : ;;
+    *) exit 1 ;;
+  esac
+}
+export -f gh docker
 bash "$script"
 grep -q "create v1.0.0 --draft --target $GITHUB_SHA" calls
 grep -q "upload v1.0.0 .*dist/idea-journal-darwin-arm64" calls
 grep -q 'edit v1.0.0 --draft=false' calls
 grep -q "Initial version" dist/CHANGELOG.md
+grep -q 'push --platform linux/amd64 ghcr.io/example/journal:v1.0.0-amd64' registry-calls
+grep -q 'push --platform linux/arm64 ghcr.io/example/journal:v1.0.0-arm64' registry-calls
+grep -q 'create --tag ghcr.io/example/journal:v1.0.0 ghcr.io/example/journal:v1.0.0-amd64 ghcr.io/example/journal:v1.0.0-arm64' registry-calls
+grep -q 'create --tag ghcr.io/example/journal:latest ghcr.io/example/journal:v1.0.0' registry-calls
 (cd dist && sha256sum --check SHA256SUMS)
 git tag v1.0.0
 export PREVIOUS=v1.0.0
 : > calls
+: > registry-calls
 bash "$script"
 test ! -s calls
+grep -q 'create --tag ghcr.io/example/journal:latest ghcr.io/example/journal:v1.0.0' registry-calls
+if grep -q '^push' registry-calls; then exit 1; fi
 
 git commit -qm 'Support offline drafts' --allow-empty
 GITHUB_SHA=$(git rev-parse HEAD)
+: > registry-calls
+if FAIL_PUSH=linux/arm64 bash "$script"; then exit 1; fi
+if grep -q 'release edit' calls || grep -q ':latest' registry-calls; then exit 1; fi
+: > calls
 bash "$script"
 grep -q 'edit v1.0.1 --draft=false' calls
 grep -q 'Support offline drafts' dist/CHANGELOG.md
@@ -58,9 +86,11 @@ test "$(wc -l < calls)" -eq 2
 grep -q 'edit v1.0.1 --draft=false' calls
 
 : > calls
+: > registry-calls
 if GITHUB_EVENT_NAME=pull_request bash "$script"; then exit 1; fi
 if GITHUB_REF=refs/heads/topic bash "$script"; then exit 1; fi
 echo corrupt >> dist/idea-journal-darwin-arm64
 if bash "$script" > /dev/null; then exit 1; fi
 test ! -s calls
-echo "Verified first release, retries, changelog, push guards and damaged artifacts."
+test ! -s registry-calls
+echo "Verified releases, registry uploads, retries, changelog, push guards and damaged artifacts."

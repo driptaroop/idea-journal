@@ -1,30 +1,114 @@
-# ![Idea Journal](docs/images/banner.svg)
+<p align="center">
+  <a href="docs/images/library.png"><img src="docs/images/cover.png" width="100%" alt="Idea Journal — A self-hosted library for ideas, evidence and decisions. Desktop library preview and mobile review reminders."></a>
+</p>
 
 <p align="center">
-  <strong>A private place to decide which ideas are worth building.</strong><br>
-  Save a spark, collect evidence, and compare your options before you commit.
+  <a href="#install"><strong>Get started</strong></a> &nbsp; · &nbsp;
+  <a href="#tour">Product tour</a> &nbsp; · &nbsp;
+  <a href="docs/README.md">Documentation</a> &nbsp; · &nbsp;
+  <a href="api-spec/README.md">API</a> &nbsp; · &nbsp;
+  <a href="https://github.com/driptaroop/idea-journal/releases">Releases</a>
 </p>
 
 <p align="center">
   <a href="https://github.com/driptaroop/idea-journal/actions/workflows/release.yml"><img alt="Release checks" src="https://github.com/driptaroop/idea-journal/actions/workflows/release.yml/badge.svg?branch=main"></a>
-  <a href="https://github.com/driptaroop/idea-journal/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/driptaroop/idea-journal?color=146354"></a>
-  <a href="LICENSE"><img alt="AGPL version 3" src="https://img.shields.io/badge/license-AGPLv3-AD391C"></a>
+  <a href="https://github.com/driptaroop/idea-journal/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/driptaroop/idea-journal?label=release&amp;labelColor=203f3b&amp;color=186859"></a>
+  <a href="#containers"><img alt="Container images for AMD64 and ARM64" src="https://img.shields.io/badge/ghcr.io-amd64%20%C2%B7%20arm64-ffb477?labelColor=203f3b"></a>
+  <a href="LICENSE"><img alt="GNU AGPL version 3" src="https://img.shields.io/badge/license-AGPLv3-186859?labelColor=203f3b"></a>
 </p>
 
-<p align="center">
-  <a href="#install"><b>Install</b></a> ·
-  <a href="#tour">Tour</a> ·
-  <a href="docs/README.md">Documentation index</a> ·
-  <a href="api-spec/README.md">API</a> ·
-  <a href="#development">Contribute</a> ·
-  <a href="https://github.com/driptaroop/idea-journal/releases">Changelog</a>
-</p>
+**Idea Journal** helps you decide what to build. Start with a link, a quote or a rough thought. Keep interviews, measurements and objections alongside it. When you revisit the idea, you can see what changed and why you made your decision.
 
-[![Browse a personal library and preview Pocket ledger alongside the list](docs/images/library.png)](docs/images/library.png)
-
-One self-hosted Go executable serves the web app, [interactive API reference](http://127.0.0.1:8080/api/) and REST API. Each installation has one owner. SQLite holds your records, uploaded files stay on disk, and the app includes its own fonts, scripts and icons. Your browser only needs a connection to your server.
+One owner, one private library. A single Go executable serves the web app and [interactive API](http://127.0.0.1:8080/api/). Records live in SQLite and uploads stay on disk. Fonts, icons and scripts are bundled, so your browser only needs a connection to your server.
 
 ## Install
+
+| Choose your setup | Start here |
+| --- | --- |
+| Containers | [Docker](#run-with-docker) · [Podman](#run-with-podman) · [Compose](#compose) |
+| Standalone executable | [macOS](#macos-on-apple-silicon) · [Linux and Windows](#run-a-standalone-executable) |
+| Development | [Build from source](#build-the-packages) · [Tests and coverage](docs/testing.md) |
+
+## Containers
+
+The [GitHub Container Registry image](https://github.com/driptaroop/idea-journal/pkgs/container/idea-journal) supports Linux AMD64 and ARM64. Docker and Podman choose the matching image, including on Apple Silicon. Pick **one** of the four launch methods below.
+
+### Run with Docker
+
+```sh
+docker run -d --name idea-journal --restart unless-stopped \
+  -p 127.0.0.1:8080:8080 -v idea-journal-data:/data \
+  --read-only --cap-drop=ALL ghcr.io/driptaroop/idea-journal:latest
+```
+
+### Run with Podman
+
+```sh
+podman run -d --name idea-journal --restart unless-stopped \
+  -p 127.0.0.1:8080:8080 -v idea-journal-data:/data \
+  --read-only --cap-drop=ALL ghcr.io/driptaroop/idea-journal:latest
+```
+
+### Compose
+
+Use the included [compose.yaml](compose.yaml) from the project root, or save this file as `compose.yaml` in an empty directory.
+
+```yaml
+services:
+  journal:
+    image: ghcr.io/driptaroop/idea-journal:${IDEA_JOURNAL_VERSION:-latest}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - journal-data:/data
+    read_only: true
+    cap_drop: [ALL]
+    restart: unless-stopped
+
+volumes:
+  journal-data:
+    name: idea-journal-data
+```
+
+**Docker Compose**
+
+```sh
+docker compose pull
+docker compose up -d
+docker compose logs -f journal
+```
+
+**Podman Compose** requires a [Compose provider](https://docs.podman.io/en/latest/markdown/podman-compose.1.html) such as `podman-compose`.
+
+```sh
+podman compose pull
+podman compose up -d
+podman compose logs -f journal
+```
+
+**First launch** · Open [localhost:8080](http://127.0.0.1:8080/) and create your owner account. The first successful setup claims the installation. Keep access local until then.
+
+**Storage** · The named volume `idea-journal-data` holds the database and uploads. Keep it writable by UID 65532. Docker and Podman maintain separate volume stores. Stop the service with `docker compose down` or `podman compose down`. Adding `--volumes` removes the data.
+
+**Versions** · Replace `:latest` with a published container tag to pin a build. For Compose, set `IDEA_JOURNAL_VERSION` in your shell or a local `.env` file. Follow the [upgrade guide](#upgrade-and-recover) before pulling a new version.
+
+<details>
+<summary><strong>HTTPS reverse proxy and offline installation</strong></summary>
+
+Keep the host port on loopback and preserve the original Host header. For an HTTPS proxy, add `-listen 0.0.0.0:8080 -data /data -secure-cookie` after the image name. Those flags replace the container defaults. The process serves plain HTTP. Use the HTTPS URL for sign-in when secure cookies are enabled.
+
+Without registry access, download the [release archive and checksum](https://github.com/driptaroop/idea-journal/releases/latest) and load the image locally. Change `amd64` to `arm64` on ARM64. Use `podman load` for Podman.
+
+```sh
+sha256sum -c idea-journal-docker-linux-amd64.tar.sha256 && \
+docker load -i idea-journal-docker-linux-amd64.tar
+```
+
+Then use the matching `run` command above with `idea-journal:local-amd64` in place of the registry image.
+
+</details>
+
+## Run a standalone executable
 
 Choose a file by **operating system first**, then processor. Download the matching checksum alongside the executable or archive. [See all release files](https://github.com/driptaroop/idea-journal/releases/latest).
 
@@ -37,11 +121,9 @@ Choose a file by **operating system first**, then processor. Download the matchi
 | Docker · AMD64 | [Docker archive](https://github.com/driptaroop/idea-journal/releases/latest/download/idea-journal-docker-linux-amd64.tar) | [SHA-256](https://github.com/driptaroop/idea-journal/releases/latest/download/idea-journal-docker-linux-amd64.tar.sha256) |
 | Docker · ARM64 | [Docker archive](https://github.com/driptaroop/idea-journal/releases/latest/download/idea-journal-docker-linux-arm64.tar) | [SHA-256](https://github.com/driptaroop/idea-journal/releases/latest/download/idea-journal-docker-linux-arm64.tar.sha256) |
 
-### Run a standalone executable
-
 Run these commands from the download directory. For a build from source, see [Build the packages](#build-the-packages). These executables are unsigned.
 
-**macOS on Apple Silicon**
+### macOS on Apple Silicon
 
 ```sh
 shasum -a 256 -c idea-journal-darwin-arm64.sha256 && \
@@ -81,22 +163,6 @@ Open **[Idea Journal](http://127.0.0.1:8080/)** and create your owner account. K
 
 The default address is [127.0.0.1:8080](http://127.0.0.1:8080/). Use `-listen 127.0.0.1:8081` for a second installation with a separate data directory. Without `-data`, storage defaults to `.idea-journal` relative to the working directory. Reuse the same directory on restart. Each upload is limited to 32 MiB. External links remain references.
 
-## Run with Docker
-
-Run the commands from the folder containing the Docker archive and checksum. If you are building from source, follow [Build the packages](#build-the-packages) first. On Linux ARM64, change `amd64` to `arm64` below.
-
-```sh
-sha256sum -c idea-journal-docker-linux-amd64.tar.sha256
-docker load -i idea-journal-docker-linux-amd64.tar
-docker run -d --name idea-journal --restart unless-stopped \
-  -p 127.0.0.1:8080:8080 -v idea-journal-data:/data \
-  --read-only --cap-drop=ALL idea-journal:local-amd64
-```
-
-Open [the application](http://127.0.0.1:8080/) and create the owner account. The first successful setup claims the installation. Keep access local until then. Check `docker logs idea-journal` if startup fails. Restart with `docker restart idea-journal`. The named volume holds the database and uploads, and must stay writable by container UID 65532.
-
-For an HTTPS reverse proxy, keep the host port on loopback, preserve the original Host header and add `-listen 0.0.0.0:8080 -data /data -secure-cookie` after the image name. These flags replace the container defaults. The process serves plain HTTP. Use the HTTPS URL for sign-in when secure cookies are enabled.
-
 ## Build the packages
 
 For a native build, install Go 1.27, Node.js 24 or newer and npm. From the repository root, run
@@ -134,7 +200,7 @@ Use the same library on your phone. Capture a link, look up an idea or write a f
   <img width="30%" src="docs/images/mobile-research.png" alt="Read and add research findings on mobile">
 </p>
 
-The screenshots show fictional data. A new installation starts with an empty library.
+*All screenshots use fictional data. A new installation starts with an empty library.*
 
 ## Reading and comparing Ideas
 
@@ -179,7 +245,7 @@ Sign in again after the name change. Replace any previous agent credentials in A
 
 Start the new version against the same directory or volume. Never run two processes on the same data. The server migrates older databases at startup. Verify sign-in, a known Idea and an attachment. To roll back, stop the new server and restore both the previous executable or container and its matching data snapshot. Keep the failed installation separate until you verify the restore.
 
-To reset the password, run the executable with `-reset-password` and the same `-data` path. For Docker, stop the container, run `docker run --rm -it -v idea-journal-data:/data idea-journal:local-amd64 -data /data -reset-password` with the matching image, then start the original container. This prompts for the new password and revokes existing browser sessions.
+To reset the password, run the executable with `-reset-password` and the same `-data` path. For Docker, stop the container and use its existing image to reset the password. Run `docker run --rm -it -v idea-journal-data:/data "$(docker inspect --format '{{.Image}}' idea-journal)" -data /data -reset-password` for a container named `idea-journal`, then restart the original container. This prompts for the new password and revokes existing browser sessions.
 
 ## Development
 

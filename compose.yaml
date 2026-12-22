@@ -1,0 +1,14 @@
+services:
+  journal:
+    image: ghcr.io/driptaroop/idea-journal:${IDEA_JOURNAL_VERSION:-latest}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - journal-data:/data
+    read_only: true
+    cap_drop: [ALL]
+    restart: unless-stopped
+
+volumes:
+  journal-data:
+    name: idea-journal-data
