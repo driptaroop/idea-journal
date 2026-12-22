@@ -210,12 +210,24 @@ try {
   await page.goBack();
   await expect(page.getByLabel("Search ideas")).toHaveValue("receipts");
   await page.setViewportSize({ width: 1366, height: 850 });
-  await page.goto(base + "/browse");
+  await page.goto(base);
+  // Loopback exposes randomUUID even over HTTP. Simulate a LAN origin until reload.
+  await page.evaluate(() => {
+    Object.defineProperty(crypto, "randomUUID", { value: undefined });
+  });
+  await page.getByRole("navigation").getByText("Browse").click();
+  await expect(page.locator(".preview h1")).toHaveText("Pocket archive");
   await button("New idea").click();
   await dialog
     .getByLabel("Link or quotation")
     .fill("https://example.org/ref?test=1");
+  const create = page.waitForRequest(
+    (req) => req.method() === "POST" && req.url() === base + "/api/v1/ideas",
+  );
   await button("Save idea").click();
+  expect((await create).headers()["idempotency-key"]).toMatch(
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+  );
   await expect(
     page.getByRole("link", { name: /https:.*example.org/ }),
   ).toBeVisible();

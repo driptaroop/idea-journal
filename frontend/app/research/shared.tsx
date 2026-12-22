@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Trash2, Check, Plus, X } from "lucide-react";
 import Markdown from "react-markdown";
 import { Modal } from "../../shared/modal";
+import { randomUUID } from "../../shared/uuid";
 import {
   api,
   result,
@@ -262,7 +263,7 @@ export function SourceFields({ sources = [] }: { sources?: unknown[] }) {
           quote: saved.sourceQuote?.[i],
         }))
       : (sources as Source[])
-    ).map((s) => ({ id: crypto.randomUUID(), ...s })),
+    ).map((s) => ({ id: randomUUID(), ...s })),
   );
   return (
     <div className="sources">
@@ -293,7 +294,7 @@ export function SourceFields({ sources = [] }: { sources?: unknown[] }) {
       <button
         type="button"
         className="subtle"
-        onClick={() => set([...rows, { id: crypto.randomUUID() }])}
+        onClick={() => set([...rows, { id: randomUUID() }])}
       >
         <Plus />
         Add source

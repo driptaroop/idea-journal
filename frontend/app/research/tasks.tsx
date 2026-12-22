@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ListChecks, History, Pencil, Plus } from "lucide-react";
+import { randomUUID } from "../../shared/uuid";
 import { api, refresh, result, type Idea, type Model } from "../api";
 import { Field, Remove, Sheet, allPages, editIdea, text } from "./shared";
 
@@ -43,7 +44,7 @@ export function Tasks({ idea }: { idea: Idea }) {
             const title = text(new FormData(form), "task");
             if (title)
               change.mutate(
-                [...tasks, { id: crypto.randomUUID(), title, done: false }],
+                [...tasks, { id: randomUUID(), title, done: false }],
                 { onSuccess: () => form.reset() },
               );
           }}

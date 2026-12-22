@@ -17,6 +17,7 @@ import {
 } from "idb-keyval";
 import { useQuery } from "@tanstack/react-query";
 import { NotebookPen, HardDrive, Trash2 } from "lucide-react";
+import { randomUUID } from "../shared/uuid";
 import { type Idea, type Model, queries, newKey } from "./api";
 
 const storage = createStore("idea-journal-local-drafts", "drafts");
@@ -28,7 +29,7 @@ type Extra = {
   text?: string;
   topic?: Model["Topic"];
   metrics?: {
-    id: ReturnType<typeof crypto.randomUUID>;
+    id: ReturnType<typeof randomUUID>;
     metric: Model["Metric"] | undefined;
   }[];
   primary?: boolean;
@@ -115,7 +116,7 @@ const labels: Record<Kind, string> = {
 
 export function useDraft(input?: Input) {
   const resume = useResume();
-  const [key] = useState(() => resume?.key ?? prefix() + crypto.randomUUID());
+  const [key] = useState(() => resume?.key ?? prefix() + randomUUID());
   const ref = useRef<HTMLFormElement>(null);
   const latest = useRef(input);
   latest.current = input;
