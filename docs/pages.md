@@ -24,7 +24,7 @@ For changes to the first screen, run three mobile Lighthouse audits with a cold 
 ## Publishing
 
 1. Before the first deployment, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** in [the public repository](https://github.com/driptaroop/idea-journal/settings/pages). The repository root contains development files. Publish only the Pages artifact.
-2. Follow the [existing review and approval process](publishing.md). The [Product page workflow](../.github/workflows/pages.yml) checks pull requests that touch the site, shared images, npm files or workflow. Pull requests cannot deploy.
+2. Follow the [existing review and approval process](publishing.md). The [Product page workflow](../.github/workflows/pages.yml) checks pull requests that touch the site, companion package, shared images, npm files or workflow. Pull requests cannot deploy.
 3. After merge, a matching push to the public `main` branch builds and tests the site. The deploy job publishes the tested `build/pages/` artifact to the `github-pages` environment. **Actions → Product page → Run workflow** on `main` can republish the current revision. A manual run on a different branch only tests it.
 4. Open the deployment URL and check the trail, tour, agent example, install commands, repository links and [share image](https://driptaroop.github.io/idea-journal/share.png). A failed build leaves the previous successful deployment in place. To restore an earlier design, revert the corresponding change through review.
 
@@ -46,7 +46,7 @@ The [release workflow](../.github/workflows/release.yml) also runs on every push
 
 ## Maintenance
 
-- Keep the example in “API & agents” aligned with the [API contract](../api-spec/openapi.yaml) and [research skill](../skills/idea-journal-research/SKILL.md). The example is illustrative and never needs a token.
+- Keep the example in “API & agents” aligned with the [API contract](../api-spec/openapi.yaml) and [research guide](../skills/idea-journal-research/references/research.md). The example is illustrative and never needs a token.
 - Keep the Vite base, canonical and social URLs, and browser check in sync if the site moves. GitHub documents [custom Pages workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 - Source screenshots come from [the README tour](images/). The Bookwing files in [the shared public directory](../frontend/prototype/public/) are also used by the app. Vite includes only referenced assets and [the page's public files](../frontend/pages/public/).
 - The journal illustration is an original generated image encoded as WebP. Keep the 1448 × 1086 original and the 880 × 660 mobile version in the same proportions so the trail markers stay aligned. Regenerate the smaller file from the original at WebP quality 82 when the artwork changes. The [1200 × 630 share image](../frontend/pages/public/share.png) is a static rendering of the approved design. Refresh it when the headline or artwork changes.

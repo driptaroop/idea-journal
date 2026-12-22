@@ -300,7 +300,14 @@ export default function Agents() {
             Use a local agent for a loopback address. Keep the token out of
             prompts and project files.
           </p>
-          <a href="/skills/idea-journal-research/SKILL.md" download="SKILL.md">
+          <p>
+            Import the <code>.skill</code> package in your agent, or extract it
+            as a ZIP into its skills directory. Keep the entire folder together.
+          </p>
+          <a
+            href="/skills/idea-journal-research.skill"
+            download="idea-journal-research.skill"
+          >
             <FileDown />
             Download companion skill
           </a>

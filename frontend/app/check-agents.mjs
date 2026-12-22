@@ -1,3 +1,5 @@
+import { strFromU8, unzipSync } from "fflate";
+import { posix } from "node:path";
 import { testContext, collect } from "../tests/context.mjs";
 import { audit } from "./check-access.mjs";
 import { expect } from "@playwright/test";
@@ -29,14 +31,31 @@ export async function agents({
   await page.reload();
   await expect(page.getByText("Never used")).toBeVisible();
   expect((await page.content()).includes(key)).toBeFalsy();
-  const file = await page
-    .getByRole("link", { name: "Download companion skill" })
-    .getAttribute("href");
-  const downloaded = await fetch(base + file);
-  const companion = await downloaded.text();
-  expect(companion).toEqual(
-    await readFile("skills/idea-journal-research/SKILL.md", "utf8"),
-  );
+  const folder = "idea-journal-research";
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("link", { name: "Download companion skill" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe(folder + ".skill");
+  const files = unzipSync(await readFile(await download.path()));
+  expect(files[folder + "/SKILL.md"]).toBeDefined();
+  expect(files[folder + "/agents/openai.yaml"]).toBeDefined();
+  for (const [path, bytes] of Object.entries(files)) {
+    expect(
+      path.startsWith(folder + "/") && posix.normalize(path) === path,
+    ).toBe(true);
+    expect(Buffer.from(bytes)).toEqual(await readFile("skills/" + path));
+    if (!path.endsWith(".md")) continue;
+    for (const [, link] of strFromU8(bytes).matchAll(/\]\(([^)#]+)\)/g)) {
+      if (/^https?:/.test(link)) continue;
+      const target = posix.join(posix.dirname(path), link);
+      expect(
+        files[target],
+        "Broken companion link from " + path + " to " + target,
+      ).toBeDefined();
+    }
+  }
+
   // Check the installed download against the same release's vocabulary.
   const contract = await fetch(base + "/api/openapi.json");
   const { IdeaIcon, Topic } = (await contract.json()).components.schemas;
@@ -45,10 +64,16 @@ export async function agents({
   const labels = Topic.enum
     .filter((id) => id !== "custom")
     .map((id) => id[0].toUpperCase() + id.slice(1).replaceAll("_", " "));
-  const missing = [...IdeaIcon.enum, ...labels].filter(
-    (choice) => !companion.includes("`" + choice + "`"),
-  );
-  expect(missing, "Missing companion icon IDs or finding topics").toEqual([]);
+  for (const [guide, choices] of [
+    ["capture", IdeaIcon.enum],
+    ["research", labels],
+  ]) {
+    const content = strFromU8(files[folder + "/references/" + guide + ".md"]);
+    const missing = choices.filter(
+      (choice) => !content.includes("`" + choice + "`"),
+    );
+    expect(missing, "Missing choices in " + guide).toEqual([]);
+  }
 
   const headers = { Authorization: "Bearer " + key };
   const library = await fetch(base + "/api/v1/ideas", { headers });

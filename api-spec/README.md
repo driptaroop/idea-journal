@@ -53,7 +53,7 @@ The [local API reference](http://127.0.0.1:8080/api/) describes all 83 operation
 
 ## Agent access and history
 
-Owners use a browser session with CSRF protection. Agents send `Authorization: Bearer <secret>`. The server enforces each operation’s `x-agent-permissions-any-of` list. Operations without agent grants are owner-only. Read, append and write are independent. See the [companion skill](../skills/idea-journal-research/SKILL.md) for request conventions.
+Owners use a browser session with CSRF protection. Agents send `Authorization: Bearer <secret>`. The server enforces each operation’s `x-agent-permissions-any-of` list. Operations without agent grants are owner-only. Read, append and write are independent. See the [companion API reference](../skills/idea-journal-research/references/api.md) for request conventions.
 
 Only issuance reveals a token secret. A lost secret requires revocation and replacement. Revocation uses the token’s quoted revision in `If-Match`. Last use does not advance this revision.
 

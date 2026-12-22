@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "frontend/pages/**"
+      - "frontend/companion.ts"
+      - "skills/idea-journal-research/**"
       - "frontend/prototype/public/**"
       - "docs/images/**"
       - "package*.json"
@@ -12,6 +14,8 @@ on:
     branches: [main]
     paths:
       - "frontend/pages/**"
+      - "frontend/companion.ts"
+      - "skills/idea-journal-research/**"
       - "frontend/prototype/public/**"
       - "docs/images/**"
       - "package*.json"

@@ -1,0 +1,14 @@
+{
+  "title": "Offline trail notes",
+  "icon": "map",
+  "purpose": [
+    "personal",
+    "learning"
+  ],
+  "sources": [
+    {
+      "quote": "I want to save trail notes without a signal."
+    }
+  ],
+  "problem": "Notes disappear when the connection drops."
+}

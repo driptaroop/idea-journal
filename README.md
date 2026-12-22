@@ -234,7 +234,11 @@ Preview an import before applying it. For each conflict, skip the row, update th
 
 Open the account menu → [Agent access](http://127.0.0.1:8080/agents). Create a separate named token for each agent. Read is the default. Add **Append only** to let a researcher save new findings and search demand observations without editing existing evidence. Set an expiration if appropriate.
 
-Download the [companion skill](skills/idea-journal-research/SKILL.md) from Agent access. Install it as `idea-journal-research/SKILL.md` under your agent’s skills directory. For an agent on the same host, set `IDEA_JOURNAL_API_URL=http://127.0.0.1:8080/api/v1` in its environment. Store the one-time secret as `IDEA_JOURNAL_TOKEN` in the agent’s private configuration. Keep it out of prompts and source control. Revoke a lost token and issue a replacement.
+Download [idea-journal-research.skill](https://driptaroop.github.io/idea-journal/skills/idea-journal-research.skill) or use **Download companion skill** in Agent access for the version bundled with your installation. Import the package if your agent supports `.skill` files. Otherwise extract it as a ZIP into your agent’s skills directory. Rename the extension to `.zip` first if needed.
+
+Keep the [complete folder](skills/idea-journal-research/) together. After extraction, `idea-journal-research/SKILL.md` should sit alongside `references/`, `assets/`, `scripts/` and `agents/`. When upgrading a single-file installation, replace the whole skill folder. The optional lookup helper uses Python 3 and the standard library.
+
+For an agent on the same host, set `IDEA_JOURNAL_API_URL=http://127.0.0.1:8080/api/v1` in its environment. Store the one-time secret as `IDEA_JOURNAL_TOKEN` in the agent’s private configuration. Keep it out of prompts and source control. Revoke a lost token and issue a replacement.
 
 Review agent edits on [Changes](http://127.0.0.1:8080/changes). Previewing a group keeps it unread. Opening the Idea acknowledges that snapshot across your signed-in sessions.
 
