@@ -5,7 +5,7 @@
 | I want to… | Start here |
 | --- | --- |
 | Try Idea Journal | [Screenshot tour](../README.md#tour) · [Download and install](../README.md#install) |
-| Run my own server | [Docker and HTTPS](../README.md#run-with-docker) · [Build from source](../README.md#build-the-packages) |
+| Run my own server | [Docker](../README.md#run-with-docker) · [Podman](../README.md#run-with-podman) · [Compose](../README.md#compose) · [Build from source](../README.md#build-the-packages) |
 | Review and compare ideas | [Library, saved views and research](../README.md#reading-and-comparing-ideas) · [Glossary](../GLOSSARY.md) |
 | Move or recover a library | [Drafts, Trash and transfers](../README.md#recover-work-and-move-data) · [Upgrade and recover](../README.md#upgrade-and-recover) |
 | Connect a research agent | [Create a token](../README.md#connect-a-research-agent) · [Companion skill](../skills/idea-journal-research/SKILL.md) |
