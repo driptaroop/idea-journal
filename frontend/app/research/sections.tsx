@@ -1,6 +1,7 @@
 import { useResume } from "../drafts";
 import { useState } from "react";
 import { Plus, Pencil, X } from "lucide-react";
+import { randomUUID } from "../../shared/uuid";
 import {
   api,
   result,
@@ -52,7 +53,7 @@ export const topics = Object.values(groups)
   .map(titleCase);
 type Metric = Model["Metric"];
 const blank = () => ({
-  id: crypto.randomUUID(),
+  id: randomUUID(),
   metric: undefined as Metric | undefined,
 });
 

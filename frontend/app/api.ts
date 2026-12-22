@@ -1,5 +1,6 @@
 import { QueryClient, useQuery } from "@tanstack/react-query";
 import createClient from "openapi-fetch";
+import { randomUUID } from "../shared/uuid";
 import type {
   components,
   paths,
@@ -120,5 +121,5 @@ export function revision(n: number) {
   return { "If-Match": '"' + n + '"' };
 }
 export function newKey() {
-  return { "Idempotency-Key": crypto.randomUUID() };
+  return { "Idempotency-Key": randomUUID() };
 }

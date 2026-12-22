@@ -1,4 +1,5 @@
 import type { IdeaIcon } from "./idea-icons";
+import { randomUUID } from "../shared/uuid";
 
 export const stages = [
   "Initial",
@@ -89,7 +90,7 @@ export function sampleIds(i: Idea) {
     : Array.from({ length: i.mocks ?? 0 }, (_, n) => n);
 }
 export const topics = ["Rust", "CLI", "open source", "web"];
-export const newId = () => crypto.randomUUID();
+export const newId = randomUUID;
 export function titleFor(text: string) {
   const raw = text.trim();
   try {
