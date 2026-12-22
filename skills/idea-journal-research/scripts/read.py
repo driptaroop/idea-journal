@@ -5,6 +5,7 @@ import http.client
 import json
 import os
 import re
+import sys
 from urllib.parse import urlencode, urlsplit
 
 
@@ -43,6 +44,8 @@ def main():
             raise SystemExit(f"Idea Journal returned HTTP {response.status}.")
         if response.headers.get_content_type() != "application/json":
             raise SystemExit("Expected JSON. Use a separate client for file downloads.")
+        # A pipe on Windows can default to a legacy code page. Emit UTF-8 JSON.
+        sys.stdout.reconfigure(encoding="utf-8")
         print(json.dumps(json.load(response), ensure_ascii=False))
     finally:
         conn.close()
