@@ -872,10 +872,10 @@ export function About() {
       </p>
       <h2>Using Idea Journal</h2>
       <p>
-        Save a link, quotation or title with New idea. On Home, check recent
-        research and scheduled reviews. In Changes, preview edits without
-        marking them read. Opening the Idea acknowledges the updates across your
-        devices.
+        Use <strong>New idea</strong> to save a link, quotation or title. Check{" "}
+        <Link to="/">Home</Link> for recent research and scheduled reviews. In{" "}
+        <Link to="/changes">Changes</Link>, preview edits without marking them
+        read. Opening an idea marks its updates as read across your devices.
       </p>
       <p>
         Use <Link to="/browse">Browse</Link> to search, drag ideas into order or
@@ -883,9 +883,9 @@ export function About() {
         view. Restore deleted ideas from <Link to="/trash">Trash</Link>.
       </p>
       <p>
-        Press <kbd>N</kbd> to capture, <kbd>/</kbd> to search and the arrow keys
-        to move through desktop previews. Use Keyboard shortcuts in the footer
-        for more.
+        Press&nbsp;<kbd>N</kbd> to capture an idea or&nbsp;<kbd>/</kbd> to
+        search. On desktop, use the arrow keys to move through previews. Find
+        more shortcuts in the footer.
       </p>
       <h2>Your private library</h2>
       <p>

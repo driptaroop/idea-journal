@@ -88,6 +88,25 @@ try {
     "idea_journal_session",
   );
   await snap("empty");
+  await page.goto(base + "/about");
+  const about = page.getByRole("main");
+  await expect(
+    about.getByRole("heading", { name: "About Idea Journal" }),
+  ).toBeVisible();
+  for (const width of [1366, 375]) {
+    await page.setViewportSize({ width, height: 850 });
+    const links = about.locator("p a");
+    await expect(links).toHaveCount(5);
+    for (const link of await links.all())
+      await expect(link).toHaveCSS("display", "inline");
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await snap(width === 375 ? "about-mobile" : "about");
+  }
+  await page.setViewportSize({ width: 1366, height: 850 });
+  await page.goto(base);
+  await expect(page.getByText("Save your first idea")).toBeVisible();
   const background = () =>
     page
       .locator("body")

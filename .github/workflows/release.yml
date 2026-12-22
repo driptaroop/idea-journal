@@ -33,6 +33,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - run: docker compose config --quiet
       - run: bash scripts/test-publish.sh
       - run: npm run coverage
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -115,12 +116,40 @@ jobs:
         run: |
           bash scripts/docker.sh ${{ matrix.docker }}
           uv run scripts/smoke.py --docker ${{ matrix.docker }}
+      - name: Check the Podman run and Compose instructions
+        if: matrix.target == 'linux-amd64'
+        run: |
+          sudo apt-get install -y podman podman-compose
+          export PODMAN_COMPOSE_PROVIDER="$(command -v podman-compose)"
+          export IDEA_JOURNAL_VERSION=ci
+          image=ghcr.io/driptaroop/idea-journal:ci
+          podman load -i build/release/idea-journal-docker-linux-amd64.tar
+          podman tag idea-journal:local-amd64 "$image"
+          podman run -d --name idea-journal --pull=never --restart unless-stopped \
+            -p 127.0.0.1:8080:8080 -v idea-journal-data:/data \
+            --read-only --cap-drop=ALL "$image"
+          curl -fsS --retry 8 --retry-connrefused http://127.0.0.1:8080/api/v1/setup
+          podman rm -f idea-journal
+          podman compose up -d
+          curl -fsS --retry 8 --retry-connrefused http://127.0.0.1:8080/api/v1/setup
+          podman compose down
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: idea-journal-${{ matrix.target }}
           path: build/release/
           if-no-files-found: error
           compression-level: 1
+
+  owner-approval:
+    name: Owner approval
+    needs: [coverage, native]
+    if: github.event_name == 'pull_request' && github.base_ref == 'main' && github.repository == 'driptaroop/idea-journal'
+    runs-on: ubuntu-24.04
+    permissions: {}
+    environment: owner-approval
+    steps:
+      - name: Record owner approval for the tested revision
+        run: echo "Approved $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
 
   publish:
     name: Publish GitHub release
@@ -130,9 +159,10 @@ jobs:
       group: publish-main
       cancel-in-progress: false
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: write
+      packages: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -146,4 +176,5 @@ jobs:
       - name: Verify packages, generate changelog and publish
         env:
           GH_TOKEN: ${{ github.token }}
+          DOCKER_CONFIG: ${{ runner.temp }}/journal-docker
         run: bash scripts/publish.sh
