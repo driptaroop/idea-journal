@@ -33,9 +33,23 @@ export async function agents({
     .getByRole("link", { name: "Download companion skill" })
     .getAttribute("href");
   const downloaded = await fetch(base + file);
-  expect(await downloaded.text()).toEqual(
+  const companion = await downloaded.text();
+  expect(companion).toEqual(
     await readFile("skills/idea-journal-research/SKILL.md", "utf8"),
   );
+  // Check the installed download against the same release's vocabulary.
+  const contract = await fetch(base + "/api/openapi.json");
+  const { IdeaIcon, Topic } = (await contract.json()).components.schemas;
+  // Findings use sentence case labels. The "custom" section value
+  // represents arbitrary text in the finding editor.
+  const labels = Topic.enum
+    .filter((id) => id !== "custom")
+    .map((id) => id[0].toUpperCase() + id.slice(1).replaceAll("_", " "));
+  const missing = [...IdeaIcon.enum, ...labels].filter(
+    (choice) => !companion.includes("`" + choice + "`"),
+  );
+  expect(missing, "Missing companion icon IDs or finding topics").toEqual([]);
+
   const headers = { Authorization: "Bearer " + key };
   const library = await fetch(base + "/api/v1/ideas", { headers });
   expect(library.status).toBe(200);

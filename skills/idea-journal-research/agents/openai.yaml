@@ -1,4 +1,4 @@
 interface:
-  display_name: "Idea Journal Research"
-  short_description: "Search your idea library and save cited research"
-  default_prompt: "Use $idea-journal-research to find the requested Idea and add the supplied evidence."
+  display_name: "Idea Journal Companion"
+  short_description: "Capture, research, compare and organize journal ideas"
+  default_prompt: "Use $idea-journal-research to review my due ideas, summarize the evidence and suggest the next research tasks."
