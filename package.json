@@ -47,6 +47,10 @@
     "motion": "^15.0.3"
   },
   "scripts": {
+    "pages:dev": "vite frontend/pages",
+    "pages:build": "vite build frontend/pages",
+    "pages:preview": "vite preview frontend/pages",
+    "pages:check": "npm run pages:build && node frontend/pages/check.mjs",
     "prototype": "vite frontend/prototype --config frontend/prototype/vite.config.ts",
     "prototype:build": "tsc -p frontend/prototype && vite build frontend/prototype --config frontend/prototype/vite.config.ts --outDir ../../build/prototype",
     "contract:types": "openapi-typescript api-spec/openapi.yaml -o build/contract/client.d.ts && tsc --noEmit --moduleResolution bundler --module esnext --lib es2023,dom build/contract/client.d.ts",

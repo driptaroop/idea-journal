@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <a href="https://driptaroop.github.io/idea-journal/">Product page</a> &nbsp; · &nbsp;
   <a href="#install"><strong>Get started</strong></a> &nbsp; · &nbsp;
   <a href="#tour">Product tour</a> &nbsp; · &nbsp;
   <a href="docs/README.md">Documentation</a> &nbsp; · &nbsp;

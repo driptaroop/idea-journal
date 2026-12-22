@@ -1,0 +1,62 @@
+name: Product page
+
+on:
+  pull_request:
+    paths:
+      - "frontend/pages/**"
+      - "frontend/prototype/public/**"
+      - "docs/images/**"
+      - "package*.json"
+      - ".github/workflows/pages.yml"
+  push:
+    branches: [main]
+    paths:
+      - "frontend/pages/**"
+      - "frontend/prototype/public/**"
+      - "docs/images/**"
+      - "package*.json"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run pages:check
+      - name: Package the tested site
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'driptaroop/idea-journal'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: build/pages
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'driptaroop/idea-journal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

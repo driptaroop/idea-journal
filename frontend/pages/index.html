@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Idea Journal — Self-hosted idea management and research</title>
+    <meta
+      name="description"
+      content="Compare ideas, keep sources and record decisions in a self-hosted, open-source journal. Connect your AI agent through the REST API to add research."
+    />
+    <meta name="theme-color" content="#fcf9f1" />
+    <link rel="canonical" href="https://driptaroop.github.io/idea-journal/" />
+    <meta
+      property="og:url"
+      content="https://driptaroop.github.io/idea-journal/"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Idea Journal — Decide what to build" />
+    <meta
+      property="og:description"
+      content="Save ideas, weigh evidence and remember why you chose what to build. Open source and self-hosted."
+    />
+    <meta
+      property="og:image"
+      content="https://driptaroop.github.io/idea-journal/share.png"
+    />
+    <meta
+      property="og:image:alt"
+      content="Idea Journal. Decide what to build. A mountain trail unfolds from the pages of a journal."
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="icon"
+      href="../prototype/public/favicon.svg"
+      type="image/svg+xml"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="../prototype/public/apple-touch-icon.png"
+    />
+    <link
+      rel="preload"
+      href="./fonts/bitter.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="./fonts/source-sans-3.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./page.js"></script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="wrap">
+      <a href="#top"
+        ><img
+          class="logo"
+          src="../prototype/public/horizontal-color.svg"
+          width="800"
+          height="224"
+          alt="Idea Journal"
+      /></a>
+      <button
+        class="menu"
+        aria-label="Menu"
+        aria-expanded="false"
+        aria-controls="links"
+      >
+        <svg aria-hidden="true"><use href="./icons.svg#Menu"></use></svg
+        ><svg aria-hidden="true"><use href="./icons.svg#X"></use></svg>
+      </button>
+      <nav id="links" aria-label="Main">
+        <a href="#tour">How it works</a>
+        <a href="#agents">API &amp; agents</a>
+        <a
+          href="https://github.com/driptaroop/idea-journal/blob/main/docs/README.md"
+          >Docs
+          <svg aria-hidden="true">
+            <use href="./icons.svg#ArrowUpRight"></use></svg
+        ></a>
+        <a href="https://github.com/driptaroop/idea-journal"
+          ><i class="github" aria-hidden="true"></i> GitHub</a
+        >
+      </nav>
+      <a class="cta" href="#install"
+        >Get started
+        <svg aria-hidden="true"><use href="./icons.svg#ArrowRight"></use></svg
+      ></a>
+    </header>
+    <main id="main">
+      <section class="wrap alpine" aria-labelledby="headline">
+        <div class="intro">
+          <h1 id="headline">Decide what<br />to build.</h1>
+          <p>
+            Save a link, weigh the evidence and record your decision in an
+            open‑source journal you host yourself.
+          </p>
+          <div class="actions">
+            <a class="cta" href="#install"
+              >Get started
+              <svg aria-hidden="true">
+                <use href="./icons.svg#ArrowRight"></use></svg
+            ></a>
+            <a href="#tour"
+              ><svg aria-hidden="true">
+                <use href="./icons.svg#CirclePlay"></use>
+              </svg>
+              Take the tour</a
+            >
+          </div>
+        </div>
+        <div class="book">
+          <picture>
+            <source media="(max-width: 760px)" srcset="./journal-mobile.webp" />
+            <img
+              src="./journal.webp"
+              width="1448"
+              height="1086"
+              fetchpriority="high"
+              alt="A pop-up journal opens onto a mountain trail and a tiny orange cabin."
+            />
+          </picture>
+          <div class="markers" hidden>
+            <svg class="hike" viewBox="0 0 1000 750" aria-hidden="true">
+              <path
+                pathLength="1"
+                d="M230 405 C260 360 412 398 402 287 S472 146 540 180 Q616 196 616 287 T740 367"
+              />
+            </svg>
+            <button
+              class="pin"
+              aria-controls="note"
+              aria-expanded="false"
+              aria-label="Save the question"
+            >
+              <svg aria-hidden="true"><use href="./icons.svg#Plus"></use></svg>
+            </button>
+            <button
+              class="pin"
+              aria-controls="note"
+              aria-expanded="false"
+              aria-label="See the research"
+            >
+              <svg aria-hidden="true"><use href="./icons.svg#Plus"></use></svg>
+            </button>
+            <button
+              class="pin"
+              aria-controls="note"
+              aria-expanded="false"
+              aria-label="Read the decision"
+            >
+              <svg aria-hidden="true"><use href="./icons.svg#Plus"></use></svg>
+            </button>
+            <button class="hint" aria-controls="note" aria-expanded="false">
+              <svg aria-hidden="true">
+                <use href="./icons.svg#BookOpen"></use>
+              </svg>
+              Follow a sample idea
+              <svg aria-hidden="true">
+                <use href="./icons.svg#ArrowRight"></use>
+              </svg>
+            </button>
+          </div>
+          <section class="note" id="note" hidden aria-labelledby="note-title">
+            <button class="close" aria-label="Close example">
+              <svg aria-hidden="true"><use href="./icons.svg#X"></use></svg>
+            </button>
+            <div aria-live="polite" aria-atomic="true">
+              <small>Trail atlas · Example <span></span></small>
+              <h2 id="note-title"></h2>
+              <p></p>
+            </div>
+            <button class="next">
+              <span></span
+              ><svg aria-hidden="true">
+                <use href="./icons.svg#ArrowRight"></use>
+              </svg>
+            </button>
+          </section>
+        </div>
+      </section>
+      <section class="tour" id="tour" aria-labelledby="tour-title">
+        <div class="wrap">
+          <h2 id="tour-title">Inside Idea Journal</h2>
+          <div class="tour-grid">
+            <div class="steps">
+              <button
+                type="button"
+                aria-pressed="true"
+                aria-controls="library"
+                disabled
+              >
+                <svg aria-hidden="true">
+                  <use href="./icons.svg#BookOpen"></use>
+                </svg>
+                <span
+                  >Catch an idea<span
+                    >Start with a title. Paste a link or quote to keep the
+                    original source with the idea.</span
+                  ></span
+                >
+                <svg aria-hidden="true">
+                  <use href="./icons.svg#ArrowRight"></use></svg
+                ><svg aria-hidden="true">
+                  <use href="./icons.svg#Plus"></use>
+                </svg>
+              </button>
+              <button
+                type="button"
+                aria-pressed="false"
+                aria-controls="research"
+                disabled
+              >
+                <svg aria-hidden="true">
+                  <use href="./icons.svg#FlaskConical"></use>
+                </svg>
+                <span
+                  >Weigh the evidence<span
+                    >Keep findings for and against an idea together. Pin the
+                    ones that could change your mind.</span
+                  ></span
+                >
+                <svg aria-hidden="true">
+                  <use href="./icons.svg#ArrowRight"></use></svg
+                ><svg aria-hidden="true">
+                  <use href="./icons.svg#Plus"></use>
+                </svg>
+              </button>
+              <button
+                type="button"
+                aria-pressed="false"
+                aria-controls="compare"
+                disabled
+              >
+                <svg aria-hidden="true">
+                  <use href="./icons.svg#Columns2"></use>
+                </svg>
+                <span
+                  >Decide what to build<span
+                    >Compare up to four ideas side by side. Record your
+                    reasoning and set a date to revisit it.</span
+                  ></span
+                >
+                <svg aria-hidden="true">
+                  <use href="./icons.svg#ArrowRight"></use></svg
+                ><svg aria-hidden="true">
+                  <use href="./icons.svg#Plus"></use>
+                </svg>
+              </button>
+            </div>
+            <div class="screens">
+              <div class="screen" id="library">
+                <picture>
+                  <source
+                    media="(max-width:640px)"
+                    srcset="../../docs/images/mobile-library.png"
+                  />
+                  <img
+                    src="../../docs/images/library.png"
+                    width="1366"
+                    height="825"
+                    alt="The idea library includes Pocket ledger, Local snippets and Trail atlas."
+                    loading="lazy"
+                  />
+                </picture>
+                <button
+                  class="expand"
+                  hidden
+                  aria-label="Enlarge library screenshot"
+                  aria-haspopup="dialog"
+                >
+                  <svg aria-hidden="true">
+                    <use href="./icons.svg#Maximize2"></use>
+                  </svg>
+                </button>
+              </div>
+              <div class="screen" id="research">
+                <picture>
+                  <source
+                    media="(max-width:640px)"
+                    srcset="../../docs/images/mobile-research.png"
+                  />
+                  <img
+                    src="../../docs/images/research.png"
+                    width="1366"
+                    height="825"
+                    alt="A Pocket ledger finding from eight interviews shows why people stop logging purchases."
+                    loading="lazy"
+                  />
+                </picture>
+                <button
+                  class="expand"
+                  hidden
+                  aria-label="Enlarge research screenshot"
+                  aria-haspopup="dialog"
+                >
+                  <svg aria-hidden="true">
+                    <use href="./icons.svg#Maximize2"></use>
+                  </svg>
+                </button>
+              </div>
+              <div class="screen" id="compare">
+                <picture>
+                  <img
+                    src="../../docs/images/compare.png"
+                    width="1366"
+                    height="830"
+                    alt="Pinned findings for Pocket ledger, Local snippets and Trail atlas, side by side."
+                    loading="lazy"
+                  />
+                </picture>
+                <button
+                  class="expand"
+                  hidden
+                  aria-label="Enlarge compare screenshot"
+                  aria-haspopup="dialog"
+                >
+                  <svg aria-hidden="true">
+                    <use href="./icons.svg#Maximize2"></use>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <dialog aria-label="Enlarged product screenshot">
+            <form method="dialog">
+              <button class="close" aria-label="Close screenshot" autofocus>
+                <svg aria-hidden="true"><use href="./icons.svg#X"></use></svg>
+              </button>
+            </form>
+            <div
+              tabindex="0"
+              role="region"
+              aria-label="Scrollable screenshot"
+            ></div>
+          </dialog>
+        </div>
+      </section>
+      <section class="wrap agents" id="agents" aria-labelledby="agents-title">
+        <div>
+          <h2 id="agents-title">Research with your AI agent.</h2>
+          <p>
+            Idea Journal’s open REST API lets your agent search ideas and save
+            findings with sources. The
+            <a
+              href="https://github.com/driptaroop/idea-journal/blob/main/skills/idea-journal-research/SKILL.md"
+              >companion skill</a
+            >
+            shows it how.
+          </p>
+          <p>
+            Give your agent a named token with <strong>Read</strong> and
+            <strong>Append only</strong> permissions. It can add evidence
+            without editing existing findings. Review its work in
+            <strong>Changes</strong>.
+          </p>
+          <div class="agent-links">
+            <a
+              href="https://github.com/driptaroop/idea-journal#connect-a-research-agent"
+              >Connect an agent
+              <svg aria-hidden="true">
+                <use href="./icons.svg#ArrowUpRight"></use>
+              </svg>
+            </a>
+            <a
+              href="https://github.com/driptaroop/idea-journal/blob/main/api-spec/openapi.yaml"
+              >OpenAPI 3.1 spec
+              <svg aria-hidden="true">
+                <use href="./icons.svg#ArrowUpRight"></use>
+              </svg>
+            </a>
+          </div>
+        </div>
+        <figure>
+          <figcaption>
+            <svg aria-hidden="true">
+              <use href="./icons.svg#BookOpen"></use>
+            </svg>
+            Trail atlas · Example prompt
+          </figcaption>
+          <blockquote>
+            “Find the latest water report for Pine Ridge Trail. Add a finding to
+            Trail atlas and link to the report.”
+          </blockquote>
+          <details>
+            <summary>
+              See the API calls
+              <svg aria-hidden="true"><use href="./icons.svg#Plus"></use></svg>
+            </summary>
+            <dl>
+              <dt>Find the idea by title</dt>
+              <dd><code>GET /api/v1/ideas?q=Trail%20atlas</code></dd>
+              <dt>Save the finding and its source</dt>
+              <dd>
+                <code>POST /api/v1/ideas/<wbr />{ideaId}/findings</code>
+              </dd>
+            </dl>
+          </details>
+        </figure>
+      </section>
+      <section id="install" aria-labelledby="install-title">
+        <div class="wrap install">
+          <div>
+            <h2 id="install-title">Start your journal.</h2>
+            <p>
+              One private library on your own machine. Your ideas, research and
+              files stay on your server.
+            </p>
+            <a href="https://github.com/driptaroop/idea-journal#install"
+              >Full installation guide
+              <svg aria-hidden="true">
+                <use href="./icons.svg#ArrowUpRight"></use></svg
+            ></a>
+          </div>
+          <div>
+            <div class="choices" hidden>
+              <button aria-pressed="true" aria-controls="docker">
+                <svg aria-hidden="true">
+                  <use href="./icons.svg#Terminal"></use>
+                </svg>
+                Docker
+              </button>
+              <button aria-pressed="false" aria-controls="standalone">
+                <svg aria-hidden="true">
+                  <use href="./icons.svg#Download"></use>
+                </svg>
+                Standalone
+              </button>
+            </div>
+            <div id="docker">
+              <h3>Docker</h3>
+              <pre
+                tabindex="0"
+                aria-label="Docker command"
+              ><code>docker run -d \
+  --name idea-journal \
+  --restart unless-stopped \
+  -p 127.0.0.1:8080:8080 \
+  -v idea-journal-data:/data \
+  --read-only --cap-drop=ALL \
+  ghcr.io/driptaroop/idea-journal:latest</code></pre>
+              <button class="copy" hidden>
+                <svg aria-hidden="true">
+                  <use href="./icons.svg#Copy"></use>
+                </svg>
+                <span aria-live="polite">Copy command</span>
+              </button>
+            </div>
+            <div id="standalone">
+              <h3>Standalone</h3>
+              <p>
+                Download the executable for macOS (Apple Silicon), Linux or
+                Windows. Follow the setup guide for your platform.
+              </p>
+              <a
+                href="https://github.com/driptaroop/idea-journal/releases/latest"
+                >Choose a download
+                <svg aria-hidden="true">
+                  <use href="./icons.svg#ArrowUpRight"></use></svg
+              ></a>
+            </div>
+            <p class="small">
+              After launch, open <code>127.0.0.1:8080</code> and create your
+              owner account.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <a href="#top"
+          ><img
+            class="logo"
+            src="../prototype/public/horizontal-reverse.svg"
+            width="800"
+            height="224"
+            alt="Idea Journal"
+        /></a>
+        <span
+          >Open source under
+          <a href="https://github.com/driptaroop/idea-journal/blob/main/LICENSE"
+            >AGPLv3</a
+          ></span
+        >
+        <a
+          href="https://github.com/driptaroop/idea-journal/blob/main/docs/README.md"
+          >Docs</a
+        >
+        <a href="https://github.com/driptaroop/idea-journal"
+          ><i class="github" aria-hidden="true"></i> GitHub</a
+        >
+      </div>
+    </footer>
+  </body>
+</html>
