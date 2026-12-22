@@ -4,7 +4,9 @@
 # ///
 """Exercise all operations against a fresh loopback process and the source contract."""
 
+import json
 import os
+import sys
 import secrets
 from contextlib import contextmanager
 from check_resilience import resilience
@@ -54,6 +56,35 @@ def api_client(base, checked):
             return response.json()
 
     return client, call
+
+
+def check_companion(base, call):
+    """Use the bundled examples as real requests, then query with the read-only helper."""
+    skill = ROOT.parent / "skills" / "idea-journal-research"
+    token = call("POST", "/tokens", 201, {
+        "name": "Companion", "permissions": ["read", "write"],
+    })["secret"]
+    capture = json.loads((skill / "assets/capture.json").read_text(encoding="utf-8"))
+    finding = json.loads((skill / "assets/finding.json").read_text(encoding="utf-8"))
+    capture["summary"] = "Café … 山道"
+    idea = call("POST", "/ideas", 201, capture, token=token)
+    call("POST", "/ideas/{ideaId}/findings", 201, finding,
+         ids={"ideaId": idea["id"]}, token=token)
+    output = subprocess.check_output(
+        [sys.executable, "scripts/read.py", "/ideas", "q=" + capture["title"],
+         "status=initial", "status=shelved"],
+        cwd=skill, timeout=20,
+        env={
+            **os.environ,
+            "IDEA_JOURNAL_API_URL": base + "/api/v1",
+            "IDEA_JOURNAL_TOKEN": token,
+            # Exercise a legacy Windows pipe encoding on every runner.
+            "PYTHONIOENCODING": "cp1252",
+        },
+    )
+    assert token.encode() not in output
+    items = json.loads(output.decode("utf-8"))["items"]
+    assert any(item["id"] == idea["id"] and item["summary"] == capture["summary"] for item in items)
 
 
 def check(base):
@@ -116,6 +147,7 @@ def check(base):
             browser.headers["X-CSRF-Token"] = request("POST", "/setup", 201, owner)["csrfToken"]
             return request
         transfer(owner_client(src), owner_client(dst))
+    check_companion(base, call)
     assert len(checked) == 83
     print(f"Schemathesis checked live responses for {len(checked)} operations.")
 

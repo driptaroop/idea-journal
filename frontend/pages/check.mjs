@@ -105,11 +105,20 @@ async function exercise(browser, width, javaScriptEnabled = true) {
     "API & agents",
   );
   await expect(agents).toContainText("open REST API");
-  await expect(
-    agents.getByRole("link", { name: "companion skill" }),
-  ).toHaveAttribute(
+  const companion = agents.getByRole("link", { name: "companion skill" });
+  const filename = "idea-journal-research.skill";
+  await expect(companion).toHaveAttribute(
     "href",
-    "https://github.com/driptaroop/idea-journal/blob/main/skills/idea-journal-research/SKILL.md",
+    project + "skills/" + filename,
+  );
+  await expect(companion).toHaveAttribute("download", filename);
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    companion.click(),
+  ]);
+  expect(download.suggestedFilename()).toBe(filename);
+  expect(await readFile(await download.path())).toEqual(
+    await readFile("build/pages/skills/" + filename),
   );
   await expect(
     agents.getByRole("link", { name: "Connect an agent" }),

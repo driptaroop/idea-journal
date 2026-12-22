@@ -1,0 +1,22 @@
+{
+  "title": "Pilot signups",
+  "topic": "Evidence of demand",
+  "content": "12 of 80 invited walkers joined the pilot. This measures interest in a free trial. Willingness to pay remains unknown.",
+  "observedOn": "2026-03-12",
+  "assessment": "supports",
+  "metrics": [
+    {
+      "label": "Signup rate",
+      "value": 15,
+      "unit": "%",
+      "period": "Pilot week",
+      "asOf": "2026-03-12"
+    }
+  ],
+  "sources": [
+    {
+      "name": "Owner's pilot tally",
+      "quote": "12 signups from 80 invitations"
+    }
+  ]
+}
