@@ -51,3 +51,13 @@ The [release workflow](../.github/workflows/release.yml) also runs on every push
 - Source screenshots come from [the README tour](images/). The Bookwing files in [the shared public directory](../frontend/prototype/public/) are also used by the app. Vite includes only referenced assets and [the page's public files](../frontend/pages/public/).
 - The journal illustration is an original generated image encoded as WebP. Keep the 1448 × 1086 original and the 880 × 660 mobile version in the same proportions so the trail markers stay aligned. Regenerate the smaller file from the original at WebP quality 82 when the artwork changes. The [1200 × 630 share image](../frontend/pages/public/share.png) is a static rendering of the approved design. Refresh it when the headline or artwork changes.
 - Fonts are local Latin subsets of Bitter and Source Sans 3. The SVG sprite contains Lucide icons. [Licenses](../frontend/pages/public/licenses/) ship with the build. The GitHub mark comes from [Simple Icons](https://simpleicons.org/).
+
+## Public page measurement
+
+The homepage head includes the public Google verification tag. Keep it when updating the page. After deployment verify the URL-prefix property in Search Console, then import that property in Bing Webmaster Tools.
+
+[Measurement code](../frontend/pages/measurement.js) uses the [Umami Cloud HTTP endpoint](https://docs.umami.is/docs/api/sending-stats) with the public website ID. Do not also install the hosted script, which would count visits twice. Reporting runs automatically only on the top-level production homepage, without an opt-in prompt. Review this behavior and applicable notice and consent requirements before publication. Do Not Track and Global Privacy Control disable reporting.
+
+Each page load can send one page view and one of each action. The events are install_opened for Get started, docker_copied after a successful clipboard write and releases_opened for Choose a download. These are signs of installation intent. They do not measure completed installations. The fixed path and recognized referrer domains exclude query strings, fragments and arbitrary text. The service receives normal network information such as IP and browser headers. The installed journal has no integration with this module.
+
+The browser checks intercept reporting and send no live events. After deployment confirm a page view and an action in Umami with a normal browser visit. Check [Hobby limits](https://umami.is/pricing) periodically. If unavailable, installation still works and Search Console remains the source for search clicks.

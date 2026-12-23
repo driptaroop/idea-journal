@@ -1,3 +1,4 @@
+import { checkMeasurement } from "./check-measurement.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { preview } from "vite";
@@ -55,6 +56,11 @@ async function exercise(browser, width, javaScriptEnabled = true) {
   await expect(page).toHaveTitle(
     /Idea Journal .*self-hosted idea management and research/i,
   );
+  const verification = page.locator(
+    'head meta[name="google-site-verification"]',
+  );
+  await expect(verification).toHaveCount(1);
+  await expect(verification).toHaveAttribute("content", /^[\w-]+$/);
   const description = page.locator('meta[name="description"]');
   await expect(description).toHaveCount(1);
   await expect(description).toHaveAttribute(
@@ -231,6 +237,7 @@ try {
   await exercise(browser, 1280);
   await exercise(browser, 390);
   await exercise(browser, 320, false);
+  await checkMeasurement(browser, origin, live, html);
   assert.deepEqual(failures, []);
   console.log("Pages checks passed on desktop, mobile and without JavaScript.");
 } finally {

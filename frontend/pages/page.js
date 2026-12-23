@@ -1,3 +1,5 @@
+import { dockerCopied } from "./measurement.js";
+
 const menu = document.querySelector(".menu");
 const nav = document.querySelector("#links");
 
@@ -128,6 +130,7 @@ copy.addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(command.textContent);
     label.textContent = "Copied";
+    dockerCopied();
   } catch {
     const range = document.createRange();
     range.selectNodeContents(command);
