@@ -129,12 +129,12 @@ ImportResult:
 PortableLibrary:
   type: object
   additionalProperties: false
-  description: Ordered Ideas with shared records and history. ZIP includes library.json and files/{attachmentId}.
-  required: [version, ideas, tags, alternatives, templates, views, history]
+  description: Version 2 keeps competitors inside their Ideas. Version 1 archives can still be imported. ZIP includes library.json and files/{attachmentId}.
+  required: [version, ideas, tags, templates, views, history]
   properties:
     version:
       type: integer
-      enum: [1]
+      enum: [2]
     ideas:
       type: array
       items:
@@ -143,10 +143,6 @@ PortableLibrary:
       type: array
       items:
         $ref: ../schemas/library.yaml#/Tag
-    alternatives:
-      type: array
-      items:
-        $ref: ../schemas/library.yaml#/Alternative
     templates:
       type: array
       items:

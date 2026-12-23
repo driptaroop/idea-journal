@@ -148,7 +148,7 @@ def check(base):
             return request
         transfer(owner_client(src), owner_client(dst))
     check_companion(base, call)
-    assert len(checked) == 83
+    assert len(checked) == 78
     print(f"Schemathesis checked live responses for {len(checked)} operations.")
 
 

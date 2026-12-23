@@ -307,12 +307,76 @@
   letter-spacing: -0.038em;
   display: block;
 }
+.idea-purposes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+}
+.reader-report .idea-purposes li {
+  padding: 0;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  line-height: 1.5;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--forest);
+  text-transform: capitalize;
+}
+.reader-report .idea-purposes li + li {
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 12px;
+}
+.idea-purposes svg {
+  width: 16px;
+  height: 16px;
+}
+.reader-report .idea-purposes .personal {
+  color: var(--berry);
+}
+.reader-report .idea-purposes .learning {
+  color: var(--violet);
+}
+.reader-report .idea-purposes .business {
+  color: var(--copper);
+}
+.idea-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  text-transform: none;
+}
+.idea-tags .tag-chip {
+  overflow-wrap: anywhere;
+}
+.feed .live-row > .idea-tags {
+  grid-column: 2;
+  gap: 4px;
+  margin-top: 2px;
+}
+.feed .idea-tags .tag-chip {
+  font-size: 12px;
+  min-height: 22px;
+  padding: 2px 7px;
+  line-height: 1.4;
+  border-radius: 5px;
+}
 .reader-report .metadata {
   margin: 0 0 14px;
   border: none;
   padding: 0;
   gap: 9px;
   font-size: 14px;
+}
+.reader-report .metadata:empty {
+  display: none;
 }
 .reader-report .metadata label {
   display: flex;

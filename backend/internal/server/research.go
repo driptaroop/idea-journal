@@ -261,13 +261,6 @@ func deriveResearch(i *api.Idea) error {
 			}
 		}
 	}
-	seen := map[uuid.UUID]bool{}
-	for _, entry := range i.Competition {
-		if seen[entry.Alternative.Id] {
-			return problem(409, "This Alternative is already linked.")
-		}
-		seen[entry.Alternative.Id] = true
-	}
 	for _, a := range i.Attachments {
 		if a.FindingId != nil {
 			if f, _ := findings.find(i, *a.FindingId); f == nil {

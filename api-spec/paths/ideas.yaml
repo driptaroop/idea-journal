@@ -545,7 +545,7 @@ ideas-ideaId-permanent:
     summary: Permanently remove a trashed Idea
     x-agent-permissions-any-of:
     - permanent_delete
-    description: Only available in Trash. Preserve shared tags and Alternatives.
+    description: Only available in Trash. Preserve shared tags.
     parameters:
     - $ref: ../parameters/common.yaml#/ConfirmPermanent
     - $ref: ../parameters/common.yaml#/Match

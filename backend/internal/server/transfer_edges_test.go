@@ -13,7 +13,7 @@ import (
 
 func TestImportFormats(t *testing.T) {
 	for _, tc := range []struct{ name, format, body string }{
-		{"wrong version", "json", `{"version":2,"ideas":[]}`},
+		{"wrong version", "json", `{"version":3,"ideas":[]}`},
 		{"bad history", "json", `{"version":1,"ideas":[],"history":[{}]}`},
 		{"extra document", "json", `{"version":1,"ideas":[]}{}`},
 		{"malformed archive", "zip", "no archive"},
@@ -109,7 +109,6 @@ func TestPreviewRejectsBrokenReferences(t *testing.T) {
 	}{
 		{"tag", func(i *api.Idea) { i.TagIds = api.Ids{id} }},
 		{"template", func(i *api.Idea) { i.Sections = []api.Section{{TemplateId: &id}} }},
-		{"alternative", func(i *api.Idea) { i.Competition = []api.CompetitionEntry{{Alternative: api.Alternative{Id: id}}} }},
 		{"relationship", func(i *api.Idea) { i.Relationships = []api.Relationship{{IdeaId: i.Id, TargetId: id}} }},
 		{"missing link", func(i *api.Idea) { i.Attachments = []api.Attachment{{Id: id}} }},
 		{"missing file", func(i *api.Idea) { name := "receipt"; i.Attachments = []api.Attachment{{Id: id, Filename: &name}} }},

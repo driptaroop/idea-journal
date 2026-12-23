@@ -106,7 +106,6 @@ export function refresh() {
     "history",
     "tags",
     "templates",
-    "alternatives",
     "activity",
     "timeline",
     "updates",

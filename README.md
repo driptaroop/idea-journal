@@ -209,6 +209,10 @@ In [Browse](http://127.0.0.1:8080/browse), select a row to preview its report on
 
 [Changes](http://127.0.0.1:8080/changes) groups unread agent edits by Idea. Previewing a group keeps it unread. Opening the report marks the updates available at that point as seen. If another finding arrives while you preview, choose **Load latest** to read it.
 
+Browse shows an Idea’s tags under its title and status. Open the Idea to see its purposes, each with a distinct icon.
+
+Use **Competition → Add competitor** to record pricing, strengths, weaknesses and sources for one Idea. Editing or removing a competitor leaves other Ideas unchanged. On upgrade, linked competitors become independent copies, including those in Trash. Unlinked records from the old catalog remain in the database’s `retired_competitors` table for recovery only. They are excluded from exports. Back up the data directory before upgrading.
+
 Press **N** to capture an Idea or **/** to focus search outside a text field. In a report, use **Implementation** for the plan. **More** opens Evaluation, Competition, Search demand and Files & mockups. Drop images into Mockups to add captions before upload.
 
 Choose **Compare** to pick two to four Ideas. On a phone the default view groups the Ideas under each field. Choose **Side by side** for columns or **Show empty fields** to include fields missing from every selected Idea.

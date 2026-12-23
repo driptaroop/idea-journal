@@ -17,7 +17,7 @@ func TestListValidationAndDateWindows(t *testing.T) {
 	i := decode[api.Idea](t, create("/ideas", `{"title":"Cabin","purpose":["personal"]}`))
 	item := "/ideas/" + i.Id.String()
 	create(item+"/findings", `{"content":"Observation"}`)
-	for _, path := range []string{"/ideas", "/tags", "/activity", "/updates", "/tokens", "/alternatives", item + "/findings", item + "/history"} {
+	for _, path := range []string{"/ideas", "/tags", "/activity", "/updates", "/tokens", item + "/findings", item + "/history"} {
 		c.check(t, 422, "GET", path+"?page=0", "")
 	}
 	for _, query := range []string{"sort=bad", "tagMatch=other", "untouchedDays=0", "q=", "size=101", "order=bad", "purpose=invalid", "timeZone=Local"} {
@@ -37,12 +37,7 @@ func TestListValidationAndDateWindows(t *testing.T) {
 			t.Errorf("%s returned %d, want %d", query, got.Total, want)
 		}
 	}
-	create("/alternatives", `{"name":"Notebook"}`)
-	create("/alternatives", `{"name":"Different"}`)
-	matches := decode[api.AlternativePage](t, c.check(t, 200, "GET", "/alternatives?q=NOTE", ""))
-	if matches.Total != 1 || matches.Items[0].Name != "Notebook" {
-		t.Fatal(matches)
-	}
+	c.check(t, 404, "GET", "/alternatives", "")
 	activity := decode[api.ActivityPage](t, c.check(t, 200, "GET", "/activity?since=2100-01-01T00:00:00.5Z", ""))
 	if activity.Total != 0 {
 		t.Fatal("future filter included prior changes")

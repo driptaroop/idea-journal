@@ -28,7 +28,7 @@ Run `npm run contract:go` before the first `go test ./...` in `backend/` and aft
 
 After `npm run build`, run `npm run contract:live` from the repository root. [The live check](check_live.py) starts the built executable on an ephemeral loopback port with a temporary database. Schemathesis validates successful responses and selected error cases against the split source contract. The [transfer checks](check_transfer.py) move data between independent installations and verify links and file contents. The complete `npm test` command also runs the Go and browser tests.
 
-The [local API reference](http://127.0.0.1:8080/api/) describes all 83 operations. The live checks exercise all 83 in M6, including [research and file workflows](check_research.py), [evaluation and discovery](check_evaluation.py), [agent workflows](check_agents.py) and [resilience and transfers](check_resilience.py).
+The [local API reference](http://127.0.0.1:8080/api/) describes all 78 operations. The live checks exercise all 78 in M6, including [research and file workflows](check_research.py), [evaluation and discovery](check_evaluation.py), [agent workflows](check_agents.py) and [resilience and transfers](check_resilience.py).
 
 | Area | Implemented operations |
 | --- | --- |
@@ -47,7 +47,6 @@ The [local API reference](http://127.0.0.1:8080/api/) describes all 83 operation
 | Sections | `listSections`, `createSection`, `getSection`, `updateSection`, `deleteSection`, `applyTemplate` |
 | Findings | `listFindings`, `createFinding`, `getFinding`, `updateFinding`, `deleteFinding` |
 | Search demand | `listObservations`, `createObservation`, `getObservation`, `updateObservation`, `deleteObservation` |
-| Shared Alternatives | `listAlternatives`, `createAlternative`, `getAlternative`, `updateAlternative`, `deleteAlternative` |
 | Competition | `listCompetition`, `createCompetitionEntry`, `getCompetitionEntry`, `updateCompetitionEntry`, `deleteCompetitionEntry` |
 | Files and links | `listAttachments`, `uploadAttachment`, `addLink`, `getAttachment`, `editAttachment`, `removeAttachment`, `downloadFile` |
 
@@ -63,11 +62,17 @@ Use `GET /updates` for the owner’s grouped unread edits or `GET /ideas?unseen=
 
 - Use `POST /ideas/bulk/edit`, `/ideas/bulk/trash` or `/ideas/bulk/restore` with an idempotency key and up to 100 distinct targets. Each target carries its own ID and revision. The response follows input order and returns either a new revision or a problem for each target. Successful writes survive another target’s stale revision.
 - Use `POST /exports` with `format` set to `zip`, `json`, `csv` or `markdown`. ZIP always covers the entire installation's library. Markdown requires exactly one ID in `ideaIds`. Selected JSON exports keep only relevant shared records and links between selected Ideas.
-- A version 1 [portable library](schemas/transfer.yaml) contains ordered Ideas, tags, alternatives, templates, views and activity history with decisions. ZIP stores this as `library.json` alongside `files/{attachmentId}`. JSON omits file bytes. Rows referencing missing uploads are flagged. Use ZIP to transfer those rows.
+- A version 2 [portable library](schemas/transfer.yaml) contains ordered Ideas with their own competitors, tags, templates, views and activity history with decisions. Version 1 JSON and ZIP imports use the competitor details embedded in each Idea. Unlinked catalog entries have no destination. ZIP stores this as `library.json` alongside `files/{attachmentId}`. JSON omits file bytes. Rows referencing missing uploads are flagged. Use ZIP to transfer those rows.
 - CSV requires a `title` header. Optional columns are `id`, `summary`, `status`, `priority` and `favorite`. An omitted ID creates a new Idea. Updates preserve fields absent from the file. Quote fields containing commas or newlines using standard CSV quoting.
 - Send one multipart `file` and a `format` of `json`, `csv` or `zip` to `POST /imports`. Imports accept up to 128 MiB, expanded ZIP content up to 256 MiB and individual uploads up to 32 MiB. A preview is bound to the owner or issuing agent token for 30 minutes. Creating another preview clears expired payloads. A successful commit removes its staged file.
 - Review each preview row. Invalid, missing-reference and unchanged rows are skipped. Send `POST /imports/{id}/commit` with `resolutions` containing a `key` and one `action` of `skip`, `update` or `copy` per conflict. Supply an empty list if there are no conflicts. Use a distinct idempotency key for preview and commit. A changed destination or expired preview requires a fresh preview.
 - Agent permissions for deletion, permanent deletion, export and import are independent. See [the operation declarations](paths/transfer.yaml) for exact grants.
+
+## Competition
+
+Create a competitor with one `POST /ideas/{ideaId}/competition`. Include `name` and optional `website`, `pricing`, `description`, `strengths`, `weaknesses`, `differentiation`, `notes` and `sources`. These fields are returned directly on each entry. PATCH or delete using the entry ID and its own revision. Changes affect only this Idea.
+
+This replaces the shared catalog and the two-step linking flow. Clients using `/alternatives` or `alternativeId` must switch to the Idea-specific endpoints. The separate `alternative_to` relationship still connects two Ideas.
 
 ## Evaluation and discovery
 

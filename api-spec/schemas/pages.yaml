@@ -111,28 +111,6 @@ SavedViewPage:
     size:
       type: integer
       minimum: 1
-AlternativePage:
-  type: object
-  additionalProperties: false
-  required:
-  - items
-  - total
-  - page
-  - size
-  properties:
-    items:
-      type: array
-      items:
-        $ref: ../schemas/library.yaml#/Alternative
-    total:
-      type: integer
-      minimum: 0
-    page:
-      type: integer
-      minimum: 1
-    size:
-      type: integer
-      minimum: 1
 CompetitionEntryPage:
   type: object
   additionalProperties: false

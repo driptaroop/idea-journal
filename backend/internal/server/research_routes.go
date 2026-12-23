@@ -2,7 +2,6 @@ package server
 
 import (
 	"database/sql"
-	"encoding/json"
 	"net/http"
 	"strings"
 
@@ -100,13 +99,7 @@ func (s *server) GetCompetitionEntry(w http.ResponseWriter, r *http.Request, ide
 }
 
 func (s *server) CreateCompetitionEntry(w http.ResponseWriter, r *http.Request, idea uuid.UUID, p api.CreateCompetitionEntryParams) {
-	competition.create(s, w, r, idea, p.IdempotencyKey, "LinkAlternative", func(tx *sql.Tx, v *api.CompetitionEntry, raw []byte) error {
-		var link api.LinkAlternative
-		if err := json.Unmarshal(raw, &link); err != nil {
-			return err
-		}
-		return loadShared(tx, "alternative", link.AlternativeId, &v.Alternative)
-	})
+	competition.create(s, w, r, idea, p.IdempotencyKey, "NewCompetition", nil)
 }
 
 func (s *server) UpdateCompetitionEntry(w http.ResponseWriter, r *http.Request, idea, id uuid.UUID, p api.UpdateCompetitionEntryParams) {

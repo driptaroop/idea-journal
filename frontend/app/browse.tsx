@@ -63,6 +63,7 @@ export default function Browse() {
   };
   const { data, error } = useIdeas({ ...filtersForView, page });
   const tags = useTags();
+  const tagIndex = new Map(tags.data?.map((t) => [t.id, t]));
   const favorites = useIdeas({ favorite: true, size: 1 });
   const due = useIdeas({ reviewDue: true, size: 1 });
   const updates = useUpdates(1, 3);
@@ -333,7 +334,12 @@ export default function Browse() {
                     active={item.id === reader.id}
                   >
                     {bulk.checkbox(item)}
-                    <Row item={item} sort={sort} choose={reader.choose} />
+                    <Row
+                      item={item}
+                      sort={sort}
+                      choose={reader.choose}
+                      tags={item.tagIds.flatMap((id) => tagIndex.get(id) ?? [])}
+                    />
                   </LibraryEntry>
                 ))}
               </Reorderable>

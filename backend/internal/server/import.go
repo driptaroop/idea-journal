@@ -298,13 +298,7 @@ func (job *importing) shared(s *server, tx *sql.Tx, r *http.Request, row record,
 		if _, err = tx.Exec("INSERT INTO catalog VALUES(?,?,?) ON CONFLICT(kind,id) DO UPDATE SET document=excluded.document", row.Resource, id, string(doc)); err != nil {
 			return err
 		}
-		if row.Resource == "alternative" && act == "update" {
-			var alt api.Alternative
-			json.Unmarshal(doc, &alt)
-			if err = s.references(tx, "alternative", id, &alt, info); err != nil {
-				return err
-			}
-		}
+
 	}
 	return info.global(tx, s.now())
 }
@@ -342,14 +336,6 @@ func (job *importing) prepareIdea(s *server, tx *sql.Tx, i, prev *api.Idea, copy
 	}
 	for j := range i.Findings {
 		ids.ref(i.Findings[j].SectionId)
-	}
-	for j := range i.Competition {
-		a := &i.Competition[j].Alternative
-		altID := ids.get(a.Id)
-		*a = api.Alternative{}
-		if err := loadShared(tx, "alternative", altID, a); err != nil {
-			return problem(409, "An Alternative is missing.")
-		}
 	}
 	for j := range i.Relationships {
 		edge := &i.Relationships[j]

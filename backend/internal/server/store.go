@@ -26,6 +26,9 @@ var agents string
 //go:embed 005.sql
 var resilience string
 
+//go:embed 006.sql
+var competitors string
+
 // A Windows drive letter belongs in the URI path, never the authority.
 func databaseURI(file string) string {
 	if len(file) >= 3 && file[1] == ':' && file[2] == '/' {
@@ -115,6 +118,10 @@ func migrate(db *sql.DB) error {
 		}
 		fallthrough
 	case 5:
+		if err = migrateCompetitors(tx); err != nil {
+			return err
+		}
+	case 6:
 	default:
 		return fmt.Errorf("unsupported database version %d", v)
 	}

@@ -142,8 +142,8 @@ function Matrix({
     row("Competition", (i) =>
       i.competition.map((c) => (
         <div key={c.id}>
-          <strong>{c.alternative.name}</strong>
-          <Copy value={c.alternative.pricing} />
+          <strong>{c.name}</strong>
+          <Copy value={c.pricing} />
           <Copy value={c.differentiation} />
           <details>
             <summary>Assessment</summary>
