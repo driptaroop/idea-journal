@@ -94,8 +94,23 @@ func parseImport(format string, data []byte, id uuid.UUID, now time.Time, local 
 	}
 	reader := json.NewDecoder(bytes.NewReader(data))
 	reader.DisallowUnknownFields()
-	if reader.Decode(&in.portable) != nil || reader.Decode(new(any)) != io.EOF || in.Version != 1 || in.Ideas == nil {
-		return in, problem(422, "Choose a version 1 library export.")
+	// Version 1 included an extra catalog. Every linked competitor was
+	// also fully embedded in its Idea, including in selected exports.
+	manifest := struct {
+		*portable
+		Legacy json.RawMessage `json:"alternatives"`
+	}{portable: &in.portable}
+	if reader.Decode(&manifest) != nil || reader.Decode(new(any)) != io.EOF || in.Ideas == nil ||
+		(in.Version != 1 && in.Version != 2) || (in.Version == 2 && manifest.Legacy != nil) {
+		return in, problem(422, "Choose a version 1 or 2 library export.")
+	}
+	if in.Version == 1 {
+		for j, doc := range in.Ideas {
+			// Leave invalid rows for the normal preview validation.
+			if updated, err := localizeCompetition(doc); err == nil {
+				in.Ideas[j] = updated
+			}
+		}
 	}
 	for _, h := range in.History {
 		if !valid("Activity", h.Activity) || h.Decision != nil && (!valid("Decision", h.Decision) || h.Activity.IdeaId == nil || h.Decision.IdeaId != *h.Activity.IdeaId) {
@@ -217,7 +232,7 @@ func (p portable) records() []record {
 		kind, schema string
 		docs         documents
 	}{
-		{"tag", "Tag", p.Tags}, {"alternative", "Alternative", p.Alternatives}, {"template", "SectionTemplate", p.Templates}, {"view", "SavedView", p.Views}, {"idea", "Idea", p.Ideas},
+		{"tag", "Tag", p.Tags}, {"template", "SectionTemplate", p.Templates}, {"view", "SavedView", p.Views}, {"idea", "Idea", p.Ideas},
 	} {
 		for j, doc := range group.docs {
 			var m metadata
@@ -405,11 +420,6 @@ func (in incoming) references(i, old api.Idea, present map[uuid.UUID]string) str
 	for _, v := range i.Sections {
 		if v.TemplateId != nil && present[*v.TemplateId] != "template" {
 			return "Unknown template"
-		}
-	}
-	for _, v := range i.Competition {
-		if present[v.Alternative.Id] != "alternative" {
-			return "Unknown Alternative"
 		}
 	}
 	for _, v := range i.Relationships {

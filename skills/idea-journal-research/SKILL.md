@@ -20,7 +20,7 @@ Read only the references needed for the request.
 - [Library and Home](references/library.md) — search, catch up, filter, revisit, manage tags, save views or reorder Ideas.
 - [Capture and edit](references/capture.md) — preserve links and quotes, select an icon, classify an Idea and describe the problem.
 - [Research](references/research.md) — choose a finding topic, cite sources, record metrics, weigh conflicting evidence or work with older sections.
-- [Demand and competition](references/market.md) — track search volumes, select a primary series and assess shared alternatives.
+- [Demand and competition](references/market.md) — track search volumes, select a primary series and assess competitors within an Idea.
 - [Files and mockups](references/attachments.md) — attach evidence, upload images and choose a cover.
 - [Evaluation and planning](references/planning.md) — manage tasks, compare and score Ideas, link them, schedule reviews, record decisions or plan implementation.
 - [Bulk changes and transfers](references/transfer.md) — edit batches, manage Trash, export or preview and commit imports.

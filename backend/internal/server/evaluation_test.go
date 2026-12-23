@@ -46,8 +46,12 @@ func TestUpgradeAndEvaluation(t *testing.T) {
 	c.check(t, 401, "GET", "/views", "")
 	c.check(t, 401, "GET", "/ideas/random", "")
 	c.cookie, c.csrf = old.cookie, old.csrf
+	var archived string
+	if err := c.db.QueryRow("SELECT document->>'name' FROM retired_competitors").Scan(&archived); err != nil || archived != "Ledger" {
+		t.Fatalf("expected unlinked record to be recoverable, got %q (%v)", archived, err)
+	}
 	c.check(t, 200, "GET", "/session", "")
-	for route, word := range map[string]string{"/templates": "Interview", "/alternatives": "Ledger", path: "Field work"} {
+	for route, word := range map[string]string{"/templates": "Interview", path: "Field work"} {
 		if !strings.Contains(c.check(t, 200, "GET", route, ""), word) {
 			t.Errorf("upgrade lost %s", word)
 		}

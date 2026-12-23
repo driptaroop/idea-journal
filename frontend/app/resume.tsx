@@ -1,14 +1,13 @@
 import "./research/research.css";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api, result, type Idea, type Model } from "./api";
+import { api, result, type Idea } from "./api";
 import { Editor } from "./editor";
 import { ResumeContext, type Draft } from "./drafts";
 import { FindingForm } from "./research/findings";
 import { SectionForm } from "./research/sections";
 import { EntryForm } from "./research/competition";
 import { Measurement } from "./research/demand";
-import { allPages } from "./research/shared";
 import { Modal } from "../shared/modal";
 
 export default function Resume({
@@ -33,17 +32,7 @@ export default function Resume({
             }),
           )
         : undefined;
-      const alternatives =
-        d.kind === "competition"
-          ? await allPages<Model["Alternative"]>((page) =>
-              result(
-                api.GET("/alternatives", {
-                  params: { query: { page, size: 100 } },
-                }),
-              ),
-            )
-          : [];
-      return { idea, alternatives };
+      return { idea };
     },
   });
   if (!data)
@@ -57,7 +46,7 @@ export default function Resume({
         <pre className="draft-copy">{readable(d.values)}</pre>
       </Modal>
     );
-  const { idea, alternatives } = data;
+  const { idea } = data;
   const id = copy ? undefined : d.itemId;
   const current =
     d.kind === "idea" ? idea : idea?.[d.kind].find((v) => v.id === id);
@@ -141,7 +130,6 @@ export default function Resume({
             id={id}
             idea={idea}
 
-            alternatives={alternatives}
             close={close}
           />
         )
@@ -193,14 +181,12 @@ function ResearchDraft({
   kind,
   id,
   idea,
-  alternatives,
   close,
 }: {
   kind: string;
   id?: string;
   idea: Idea;
 
-  alternatives: Model["Alternative"][];
   close: () => void;
 }) {
   switch (kind) {
@@ -235,7 +221,6 @@ function ResearchDraft({
         <EntryForm
           idea={idea}
           item={idea.competition.find((v) => v.id === id)}
-          available={alternatives}
           close={close}
         />
       );

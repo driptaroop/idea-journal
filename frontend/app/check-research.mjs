@@ -126,11 +126,20 @@ export async function research({ page, button, dialog, snap }) {
   await expect(page.getByText("Primary", { exact: true })).toBeVisible();
   await snap("demand");
   await tab(/Competition/);
-  await button("Link alternative").click();
+  await button("Add competitor").click();
   await field("Name").fill("Spreadsheets");
   await field("Pricing").fill("Free");
   await field("Strengths").fill("Familiar");
-  await submit("Link to idea");
+  await submit("Save competitor");
+  await button("Edit competitor").click();
+  await expect(field("Name")).toHaveValue("Spreadsheets");
+  await dialog
+    .getByRole("textbox", { name: "Pricing" })
+    .fill("Free personal plan");
+  await submit("Save competitor");
+  await expect(
+    page.getByText("Free personal plan", { exact: true }),
+  ).toBeVisible();
   await expect(page.getByText("Familiar")).toBeVisible();
   await tab(/Files/);
   await button("Add mockup").click();

@@ -54,7 +54,7 @@ The calendar date the owner wants to revisit an **Idea**, independent of its **S
 ### Competition and research
 
 **Competition**:
-The set of existing **Alternatives** that address the need behind an **Idea**.
+The products, services and workarounds assessed for one **Idea**. Each entry keeps its own details, pricing, evidence and assessment.
 
 **Alternative**:
 An existing way to address a need, including a **Competitor**, a manual workflow or a workaround.

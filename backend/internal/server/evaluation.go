@@ -12,7 +12,7 @@ import (
 )
 
 func (s *server) ListViews(w http.ResponseWriter, r *http.Request, p api.ListViewsParams) {
-	s.listShared(w, r, "view", "", p.Page, p.Size)
+	s.listShared(w, r, "view", p.Page, p.Size)
 }
 func (s *server) GetView(w http.ResponseWriter, r *http.Request, id uuid.UUID) {
 	s.getShared(w, r, "view", id)

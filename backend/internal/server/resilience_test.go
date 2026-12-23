@@ -72,7 +72,7 @@ func TestImportValidation(t *testing.T) {
 		return c.check(t, 201, "POST", path, body, "Idempotency-Key", uuid.NewString())
 	}
 	create("/tags", `{"name":"Unrelated"}`)
-	create("/alternatives", `{"name":"Unrelated"}`)
+	create("/templates", `{"name":"Unrelated","topic":"custom"}`)
 	i := decode[api.Idea](t, create("/ideas", `{"title":"=Example"}`))
 	create("/ideas/"+i.Id.String()+"/findings", `{"content":"Notes"}`)
 	body := `{"format":"json","ideaIds":["` + i.Id.String() + `"]}`

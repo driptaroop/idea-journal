@@ -62,7 +62,7 @@ Filters:
     q:
       type: string
       minLength: 1
-      description: Search all Idea text, sources, Alternatives, classifications and decision notes.
+      description: Search all Idea text, sources, competitors, classifications and decision notes.
     status:
       type: array
       items:
@@ -274,7 +274,7 @@ Relationship:
       - alternative_to
       - inspired_by
       - duplicate_of
-NewAlternative:
+NewCompetition:
   type: object
   additionalProperties: false
   required:
@@ -288,7 +288,19 @@ NewAlternative:
       $ref: ../schemas/common.yaml#/Markdown
     pricing:
       $ref: ../schemas/common.yaml#/Markdown
-EditAlternative:
+    strengths:
+      $ref: ../schemas/common.yaml#/Markdown
+    weaknesses:
+      $ref: ../schemas/common.yaml#/Markdown
+    differentiation:
+      $ref: ../schemas/common.yaml#/Markdown
+    notes:
+      $ref: ../schemas/common.yaml#/Markdown
+    sources:
+      type: array
+      items:
+        $ref: ../schemas/common.yaml#/Source
+EditCompetition:
   type: object
   additionalProperties: false
   properties:
@@ -306,53 +318,6 @@ EditAlternative:
       anyOf:
       - $ref: ../schemas/common.yaml#/Markdown
       - type: 'null'
-  minProperties: 1
-Alternative:
-  type: object
-  additionalProperties: false
-  required:
-  - id
-  - revision
-  - name
-  properties:
-    id:
-      type: string
-      format: uuid
-    revision:
-      $ref: ../schemas/common.yaml#/Revision
-    name:
-      $ref: ../schemas/common.yaml#/Name
-    website:
-      $ref: ../schemas/common.yaml#/Url
-    description:
-      $ref: ../schemas/common.yaml#/Markdown
-    pricing:
-      $ref: ../schemas/common.yaml#/Markdown
-LinkAlternative:
-  type: object
-  additionalProperties: false
-  required:
-  - alternativeId
-  properties:
-    alternativeId:
-      type: string
-      format: uuid
-    strengths:
-      $ref: ../schemas/common.yaml#/Markdown
-    weaknesses:
-      $ref: ../schemas/common.yaml#/Markdown
-    differentiation:
-      $ref: ../schemas/common.yaml#/Markdown
-    notes:
-      $ref: ../schemas/common.yaml#/Markdown
-    sources:
-      type: array
-      items:
-        $ref: ../schemas/common.yaml#/Source
-EditCompetition:
-  type: object
-  additionalProperties: false
-  properties:
     strengths:
       $ref: ../schemas/common.yaml#/Markdown
     weaknesses:
@@ -373,7 +338,7 @@ CompetitionEntry:
   - id
   - revision
   - ideaId
-  - alternative
+  - name
   properties:
     id:
       type: string
@@ -383,8 +348,14 @@ CompetitionEntry:
     ideaId:
       type: string
       format: uuid
-    alternative:
-      $ref: ../schemas/library.yaml#/Alternative
+    name:
+      $ref: ../schemas/common.yaml#/Name
+    website:
+      $ref: ../schemas/common.yaml#/Url
+    description:
+      $ref: ../schemas/common.yaml#/Markdown
+    pricing:
+      $ref: ../schemas/common.yaml#/Markdown
     strengths:
       $ref: ../schemas/common.yaml#/Markdown
     weaknesses:

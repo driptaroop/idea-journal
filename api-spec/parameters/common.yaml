@@ -45,7 +45,7 @@ FilterQ:
   schema:
     type: string
     minLength: 1
-    description: Search all Idea text, sources, Alternatives, classifications and decision notes.
+    description: Search all Idea text, sources, competitors, classifications and decision notes.
 FilterStatus:
   name: status
   in: query

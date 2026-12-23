@@ -63,13 +63,13 @@ export function age(stamp: string) {
 export function eventTitle(e: Model["Activity"], idea?: Idea) {
   const f = idea?.findings.find((f) => f.id === e.resourceId);
   const observation = idea?.observations.find((o) => o.id === e.resourceId);
-  const alternative = idea?.competition.find((c) => c.id === e.resourceId);
+  const competitor = idea?.competition.find((c) => c.id === e.resourceId);
   const section = idea?.sections.find((s) => s.id === e.resourceId);
   return (
     f?.title ||
     f?.content.slice(0, 120) ||
     observation?.keyword ||
-    alternative?.alternative.name ||
+    competitor?.name ||
     section?.name ||
     (e.changedFields.includes("researchTasks") && e.summary) ||
     describe(e).split(" · ").slice(1).join(" · ")

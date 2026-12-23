@@ -33,7 +33,6 @@ type Extra = {
     metric: Model["Metric"] | undefined;
   }[];
   primary?: boolean;
-  alternative?: string;
   files?: {
     pending: { file: File; key: ReturnType<typeof newKey>; caption: string }[];
     removed: Model["Attachment"][];

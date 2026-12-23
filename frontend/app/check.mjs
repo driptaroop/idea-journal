@@ -151,10 +151,20 @@ try {
   await button("Edit idea").click();
   await dialog.getByLabel("Title", { exact: true }).fill("Pocket archive");
   await dialog.getByLabel("Review date").fill("2020-04-04");
+  for (const purpose of ["personal", "community"])
+    await dialog
+      .locator('input[name="purpose"][value="' + purpose + '"]')
+      .check();
   await button("Save changes").click();
   await expect(
     page.getByRole("heading", { name: "Pocket archive" }),
   ).toBeVisible();
+  const purposes = page.getByRole("list", { name: "Purpose" });
+  await expect(purposes.getByRole("listitem")).toHaveText([
+    "personal",
+    "community",
+  ]);
+  await expect(purposes.locator("svg")).toHaveCount(2);
   await button("Change status").click();
   await dialog.getByLabel("Status").selectOption("exploring");
   await dialog.getByLabel("Decision note").fill("Keep the full quotation.");
@@ -271,6 +281,7 @@ try {
   await dialog.getByLabel("Name", { exact: true }).fill("Budget");
   await button("Save tag").click();
   await expect(button("Budget")).toBeVisible();
+  await expect(row.first().locator(".tag-chip")).toHaveText("Budget");
   await page.goto(base + path);
   await research({ page, button, dialog, snap });
   await evaluation({ page, button, dialog, snap, base, path });
@@ -278,7 +289,7 @@ try {
   await resilience({ page, dialog, button, snap, base });
   await library({ page, base, button, dialog });
   await page.goto(base + "/api/");
-  await expect(page.locator(".opblock")).toHaveCount(83);
+  await expect(page.locator(".opblock")).toHaveCount(78);
   expect(errors).toEqual([]);
   console.log(
     "Passed owner setup, capture, rename, status, restart, sign-in, filters, deep links, mobile navigation and API reference.",

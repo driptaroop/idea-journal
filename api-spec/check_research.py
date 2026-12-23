@@ -5,7 +5,7 @@ def research(call, first, second):
     idea = "/ideas/{ideaId}"
 
     def resource(path, body, edit, *, parent=first, create_path=None):
-        route = idea + path if path not in ("/templates", "/alternatives") else path
+        route = idea + path if path != "/templates" else path
         ids = {"ideaId": parent} if route.startswith(idea) else {}
         item = call("POST", create_path or route, 201, body, ids=ids)
         page = call("GET", route, 200, ids=ids)
@@ -54,20 +54,18 @@ def research(call, first, second):
     remove_section(revision=3)
     remove_template()
 
-    alt, remove_alt = resource("/alternatives", {"name": "Binder"}, {"pricing": "Free"})
-    _, unlink = resource("/competition", {"alternativeId": alt["id"]}, {"notes": "Local"})
-    _, unlink_second = resource("/competition", {"alternativeId": alt["id"]},
-                                {"notes": "Other"}, parent=second)
-    remove_alt(409)
-    call("PATCH", "/alternatives/{id}", 200, {"pricing": "Annual"},
-         ids={"id": alt["id"]}, revision=2)
-    for parent, notes in ((first, "Local"), (second, "Other")):
-        entry = call("GET", idea, 200, ids={"ideaId": parent})["competition"][0]
-        assert entry["notes"] == notes and entry["alternative"]["pricing"] == "Annual"
-    assert call("GET", "/ideas", 200, query={"q": "annual", "hasCompetition": True})["total"] == 2
-    unlink()
-    unlink_second()
-    remove_alt(revision=3)
+    competitor = {"name": "Binder", "pricing": "Free", "website": "https://example.org"}
+    _, remove_first = resource("/competition", competitor,
+                               {"pricing": "Annual", "notes": "Local", "website": None})
+    _, remove_second = resource("/competition", competitor, {"notes": "Other"}, parent=second)
+    a, b = [call("GET", idea, 200, ids={"ideaId": parent})["competition"][0]
+            for parent in (first, second)]
+    assert a["notes"] == "Local" and a["pricing"] == "Annual" and "website" not in a
+    assert b["notes"] == "Other" and b["pricing"] == "Free" and b["website"] == competitor["website"]
+    assert call("GET", "/ideas", 200, query={"q": "annual", "hasCompetition": True})["total"] == 1
+    remove_first()
+    assert call("GET", idea, 200, ids={"ideaId": second})["competition"] == [b]
+    remove_second()
 
     pair = {"keyword": "notebook", "geography": "IN"}
     _, remove_old = resource("/demand", dict(pair, observedOn="2025-01-01", monthlySearches=50),

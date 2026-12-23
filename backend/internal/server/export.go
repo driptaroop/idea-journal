@@ -28,17 +28,16 @@ type historyEntry struct {
 }
 type documents = []json.RawMessage
 type portable struct {
-	Version      int            `json:"version"`
-	Ideas        documents      `json:"ideas"`
-	Tags         documents      `json:"tags"`
-	Alternatives documents      `json:"alternatives"`
-	Templates    documents      `json:"templates"`
-	Views        documents      `json:"views"`
-	History      []historyEntry `json:"history"`
+	Version   int            `json:"version"`
+	Ideas     documents      `json:"ideas"`
+	Tags      documents      `json:"tags"`
+	Templates documents      `json:"templates"`
+	Views     documents      `json:"views"`
+	History   []historyEntry `json:"history"`
 }
 
 func snapshot(tx *sql.Tx, ids *[]uuid.UUID) (portable, error) {
-	p := portable{1, documents{}, documents{}, documents{}, documents{}, documents{}, []historyEntry{}}
+	p := portable{Version: 2, Ideas: documents{}, Tags: documents{}, Templates: documents{}, Views: documents{}, History: []historyEntry{}}
 	shared := map[uuid.UUID]bool{}
 	rows, err := tx.Query("SELECT id,document FROM ideas ORDER BY position,id")
 	if err != nil {
@@ -65,9 +64,6 @@ func snapshot(tx *sql.Tx, ids *[]uuid.UUID) (portable, error) {
 					if v.TemplateId != nil {
 						shared[*v.TemplateId] = true
 					}
-				}
-				for _, v := range idea.Competition {
-					shared[v.Alternative.Id] = true
 				}
 				idea.Relationships = slices.DeleteFunc(idea.Relationships, func(edge api.Relationship) bool { return !include(edge.IdeaId) || !include(edge.TargetId) })
 				raw, err := json.Marshal(idea)
@@ -122,8 +118,6 @@ func snapshot(tx *sql.Tx, ids *[]uuid.UUID) (portable, error) {
 			continue
 		}
 		switch k {
-		case "alternative":
-			p.Alternatives = append(p.Alternatives, json.RawMessage(doc))
 		case "template":
 			p.Templates = append(p.Templates, json.RawMessage(doc))
 		case "view":
@@ -287,7 +281,17 @@ func markdown(w io.Writer, i api.Idea, history []historyEntry) {
 		sources(f.Sources)
 	}
 	for _, a := range i.Competition {
-		fmt.Fprintf(w, "\n## %s\n\n%s\n\n%s\n\n%s\n\n%s\n", a.Alternative.Name, value(a.Strengths, ""), value(a.Weaknesses, ""), value(a.Differentiation, ""), value(a.Notes, ""))
+		fmt.Fprintf(w, "\n## %s\n", a.Name)
+		for _, field := range []struct{ label, text string }{
+			{"Website", value(a.Website, "")}, {"Description", value(a.Description, "")},
+			{"Pricing", value(a.Pricing, "")}, {"Strengths", value(a.Strengths, "")},
+			{"Weaknesses", value(a.Weaknesses, "")}, {"Differentiation", value(a.Differentiation, "")},
+			{"Notes", value(a.Notes, "")},
+		} {
+			if field.text != "" {
+				fmt.Fprintf(w, "\n**%s** %s\n", field.label, field.text)
+			}
+		}
 		sources(a.Sources)
 	}
 	for _, o := range i.Observations {

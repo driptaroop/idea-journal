@@ -26,8 +26,8 @@ var validators = sync.OnceValues(func() (map[string]*jsonschema.Schema, error) {
 		return nil, err
 	}
 	out := map[string]*jsonschema.Schema{}
-	for _, name := range []string{"Idea", "Alternative", "SavedView", "SectionTemplate", "Tag", "Activity", "Decision", "BulkEdit", "BulkTrash", "BulkRestore", "ExportOptions", "ImportOptions", "Credentials", "IssueToken", "SeenThrough", "NewIdea", "EditIdea", "ChangeStatus", "MoveIdea", "NewTag", "EditTag", "MergeTags",
-		"NewAlternative", "EditAlternative", "LinkAlternative", "EditCompetition",
+	for _, name := range []string{"Idea", "SavedView", "SectionTemplate", "Tag", "Activity", "Decision", "BulkEdit", "BulkTrash", "BulkRestore", "ExportOptions", "ImportOptions", "Credentials", "IssueToken", "SeenThrough", "NewIdea", "EditIdea", "ChangeStatus", "MoveIdea", "NewTag", "EditTag", "MergeTags",
+		"NewCompetition", "EditCompetition",
 		"NewTemplate", "EditTemplate", "ApplyTemplate", "NewSection", "EditSection",
 		"NewFinding", "EditFinding", "NewObservation", "EditObservation",
 		"NewLink", "EditAttachment", "NewView", "EditView", "NewRelationship",

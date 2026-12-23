@@ -21,7 +21,7 @@ tags:
 - name: research
   description: Manage findings, sections, templates and search demand over time.
 - name: library
-  description: Organize tags, saved views, Alternatives and relationships.
+  description: Organize tags, saved views, competitors and relationships.
 - name: attachments
   description: Add files, links and mockups to Ideas or findings.
 - name: transfer
@@ -71,10 +71,6 @@ paths:
     $ref: paths/library.yaml#/views
   /views/{id}:
     $ref: paths/library.yaml#/views-id
-  /alternatives:
-    $ref: paths/library.yaml#/alternatives
-  /alternatives/{id}:
-    $ref: paths/library.yaml#/alternatives-id
   /ideas/{ideaId}/competition:
     $ref: paths/library.yaml#/ideas-ideaId-competition
   /ideas/{ideaId}/competition/{id}:
@@ -200,14 +196,8 @@ components:
       $ref: schemas/library.yaml#/NewRelationship
     Relationship:
       $ref: schemas/library.yaml#/Relationship
-    NewAlternative:
-      $ref: schemas/library.yaml#/NewAlternative
-    EditAlternative:
-      $ref: schemas/library.yaml#/EditAlternative
-    Alternative:
-      $ref: schemas/library.yaml#/Alternative
-    LinkAlternative:
-      $ref: schemas/library.yaml#/LinkAlternative
+    NewCompetition:
+      $ref: schemas/library.yaml#/NewCompetition
     EditCompetition:
       $ref: schemas/library.yaml#/EditCompetition
     CompetitionEntry:
@@ -320,8 +310,6 @@ components:
       $ref: schemas/pages.yaml#/TagPage
     SavedViewPage:
       $ref: schemas/pages.yaml#/SavedViewPage
-    AlternativePage:
-      $ref: schemas/pages.yaml#/AlternativePage
     CompetitionEntryPage:
       $ref: schemas/pages.yaml#/CompetitionEntryPage
     RelationshipPage:

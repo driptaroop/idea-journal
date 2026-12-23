@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"net/http"
-	"strings"
 
 	"example.com/idea-journal/internal/api"
 	"github.com/google/uuid"
@@ -18,7 +17,7 @@ func loadShared(tx *sql.Tx, kind string, id uuid.UUID, out any) error {
 	return json.Unmarshal([]byte(document), out)
 }
 
-func (s *server) listShared(w http.ResponseWriter, r *http.Request, kind, q string, p, n *int) {
+func (s *server) listShared(w http.ResponseWriter, r *http.Request, kind string, p, n *int) {
 	page, size, ok := pageBounds(w, p, n)
 	if !ok {
 		return
@@ -35,16 +34,6 @@ func (s *server) listShared(w http.ResponseWriter, r *http.Request, kind, q stri
 		if err = rows.Scan(&data); err != nil {
 			reply(w, 0, nil, err)
 			return
-		}
-		if q != "" {
-			var record struct{ Name string }
-			if err = json.Unmarshal([]byte(data), &record); err != nil {
-				reply(w, 0, nil, err)
-				return
-			}
-			if !strings.Contains(fold(record.Name), fold(q)) {
-				continue
-			}
 		}
 		items = append(items, json.RawMessage(data))
 	}
@@ -77,52 +66,6 @@ func (s *server) newShared(w http.ResponseWriter, r *http.Request, key uuid.UUID
 		}
 		return input, change(r, "created", kind, id, keys(raw)...).global(tx, s.now())
 	})
-}
-
-// Alternatives are projected into each Idea for reads and full-text search.
-// Refresh all linked projections in one transaction, retaining the local notes.
-func (s *server) references(tx *sql.Tx, kind string, id uuid.UUID, replacement *api.Alternative, info changeInfo) error {
-	if kind == "view" {
-		return nil
-	}
-	query := "SELECT DISTINCT ideas.id FROM ideas,json_each(document,'$.competition') AS e WHERE e.value->'alternative'->>'id'=?"
-	if kind == "template" {
-		query = "SELECT DISTINCT ideas.id FROM ideas,json_each(document,'$.sections') AS e WHERE e.value->>'templateId'=?"
-	}
-	rows, err := tx.Query(query, id)
-	if err != nil {
-		return err
-	}
-	defer rows.Close()
-	var ids []uuid.UUID
-	for rows.Next() {
-		var key uuid.UUID
-		if err = rows.Scan(&key); err != nil {
-			return err
-		}
-		ids = append(ids, key)
-	}
-	if err = rows.Err(); err != nil {
-		return err
-	}
-	if replacement == nil && len(ids) > 0 {
-		return problem(409, "This record is still in use. Remove its references first.")
-	}
-	for _, key := range ids {
-		i, err := loadIdea(tx, key)
-		if err != nil {
-			return err
-		}
-		for j := range i.Competition {
-			if i.Competition[j].Alternative.Id == id {
-				i.Competition[j].Alternative = *replacement
-			}
-		}
-		if err = save(tx, &i, s.now(), "research", nil, info); err != nil {
-			return err
-		}
-	}
-	return nil
 }
 
 func (s *server) editShared(w http.ResponseWriter, r *http.Request, id uuid.UUID, kind, schema, rev string) {
@@ -164,17 +107,7 @@ func (s *server) editShared(w http.ResponseWriter, r *http.Request, id uuid.UUID
 			return err
 		}
 		info := change(r, "updated", kind, id, differences(json.RawMessage(before), doc)...)
-		if err = info.global(tx, s.now()); err != nil {
-			return err
-		}
-		if kind == "alternative" {
-			var alt api.Alternative
-			if err = json.Unmarshal(data, &alt); err != nil {
-				return err
-			}
-			return s.references(tx, kind, id, &alt, info)
-		}
-		return nil
+		return info.global(tx, s.now())
 	})
 	reply(w, 200, result, err)
 }
@@ -193,8 +126,15 @@ func (s *server) deleteShared(w http.ResponseWriter, r *http.Request, id uuid.UU
 			return err
 		}
 		info := change(r, "removed", kind, id)
-		if err := s.references(tx, kind, id, nil, info); err != nil {
-			return err
+		if kind == "template" {
+			var used bool
+			if err := tx.QueryRow(`SELECT EXISTS(SELECT 1 FROM ideas, json_each(document,'$.sections') AS e
+				WHERE e.value->>'templateId'=?)`, id).Scan(&used); err != nil {
+				return err
+			}
+			if used {
+				return problem(409, "This template is still in use.")
+			}
 		}
 		if _, err := tx.Exec("DELETE FROM catalog WHERE kind=? AND id=?", kind, id); err != nil {
 			return err
@@ -241,28 +181,8 @@ func (s *server) ApplyTemplate(w http.ResponseWriter, r *http.Request, idea, id 
 	})
 }
 
-func (s *server) ListAlternatives(w http.ResponseWriter, r *http.Request, p api.ListAlternativesParams) {
-	s.listShared(w, r, "alternative", value(p.Q, ""), p.Page, p.Size)
-}
-
-func (s *server) GetAlternative(w http.ResponseWriter, r *http.Request, id uuid.UUID) {
-	s.getShared(w, r, "alternative", id)
-}
-
-func (s *server) CreateAlternative(w http.ResponseWriter, r *http.Request, p api.CreateAlternativeParams) {
-	s.newShared(w, r, p.IdempotencyKey, "alternative", "NewAlternative")
-}
-
-func (s *server) UpdateAlternative(w http.ResponseWriter, r *http.Request, id uuid.UUID, p api.UpdateAlternativeParams) {
-	s.editShared(w, r, id, "alternative", "EditAlternative", p.IfMatch)
-}
-
-func (s *server) DeleteAlternative(w http.ResponseWriter, r *http.Request, id uuid.UUID, p api.DeleteAlternativeParams) {
-	s.deleteShared(w, r, id, "alternative", p.IfMatch, string(p.Confirm))
-}
-
 func (s *server) ListTemplates(w http.ResponseWriter, r *http.Request, p api.ListTemplatesParams) {
-	s.listShared(w, r, "template", "", p.Page, p.Size)
+	s.listShared(w, r, "template", p.Page, p.Size)
 }
 
 func (s *server) GetTemplate(w http.ResponseWriter, r *http.Request, id uuid.UUID) {

@@ -374,170 +374,6 @@ views-id:
         $ref: ../responses.yaml#/E428
       default:
         $ref: ../responses.yaml#/default
-alternatives:
-  get:
-    tags:
-    - library
-    operationId: listAlternatives
-    summary: List Alternatives
-    x-agent-permissions-any-of:
-    - read
-    parameters:
-    - name: q
-      in: query
-      required: false
-      schema:
-        type: string
-    - $ref: ../parameters/common.yaml#/Page
-    - $ref: ../parameters/common.yaml#/Size
-    responses:
-      '200':
-        description: OK
-        content:
-          application/json:
-            schema:
-              $ref: ../schemas/pages.yaml#/AlternativePage
-      '401':
-        $ref: ../responses.yaml#/E401
-      '403':
-        $ref: ../responses.yaml#/E403
-      '422':
-        $ref: ../responses.yaml#/E422
-      default:
-        $ref: ../responses.yaml#/default
-  post:
-    tags:
-    - library
-    operationId: createAlternative
-    summary: Create Alternative
-    x-agent-permissions-any-of:
-    - write
-    parameters:
-    - $ref: ../parameters/common.yaml#/Key
-    - $ref: ../parameters/common.yaml#/CSRF
-    requestBody:
-      required: true
-      content:
-        application/json:
-          schema:
-            $ref: ../schemas/library.yaml#/NewAlternative
-    responses:
-      '201':
-        description: Created
-        content:
-          application/json:
-            schema:
-              $ref: ../schemas/library.yaml#/Alternative
-      '401':
-        $ref: ../responses.yaml#/E401
-      '403':
-        $ref: ../responses.yaml#/E403
-      '409':
-        $ref: ../responses.yaml#/E409
-      '422':
-        $ref: ../responses.yaml#/E422
-      default:
-        $ref: ../responses.yaml#/default
-alternatives-id:
-  parameters:
-  - name: id
-    in: path
-    required: true
-    schema:
-      type: string
-      format: uuid
-  get:
-    tags:
-    - library
-    operationId: getAlternative
-    summary: Get Alternative
-    x-agent-permissions-any-of:
-    - read
-    responses:
-      '200':
-        description: OK
-        content:
-          application/json:
-            schema:
-              $ref: ../schemas/library.yaml#/Alternative
-      '401':
-        $ref: ../responses.yaml#/E401
-      '403':
-        $ref: ../responses.yaml#/E403
-      '404':
-        $ref: ../responses.yaml#/E404
-      default:
-        $ref: ../responses.yaml#/default
-  patch:
-    tags:
-    - library
-    operationId: updateAlternative
-    summary: Update Alternative
-    x-agent-permissions-any-of:
-    - write
-    parameters:
-    - $ref: ../parameters/common.yaml#/Match
-    - $ref: ../parameters/common.yaml#/CSRF
-    requestBody:
-      required: true
-      content:
-        application/json:
-          schema:
-            $ref: ../schemas/library.yaml#/EditAlternative
-    responses:
-      '200':
-        description: OK
-        content:
-          application/json:
-            schema:
-              $ref: ../schemas/library.yaml#/Alternative
-      '401':
-        $ref: ../responses.yaml#/E401
-      '403':
-        $ref: ../responses.yaml#/E403
-      '404':
-        $ref: ../responses.yaml#/E404
-      '409':
-        $ref: ../responses.yaml#/E409
-      '422':
-        $ref: ../responses.yaml#/E422
-      '412':
-        $ref: ../responses.yaml#/E412
-      '428':
-        $ref: ../responses.yaml#/E428
-      default:
-        $ref: ../responses.yaml#/default
-  delete:
-    tags:
-    - library
-    operationId: deleteAlternative
-    summary: Remove Alternative
-    x-agent-permissions-any-of:
-    - permanent_delete
-    description: Reject removal of referenced records with 409.
-    parameters:
-    - $ref: ../parameters/common.yaml#/ConfirmPermanent
-    - $ref: ../parameters/common.yaml#/Match
-    - $ref: ../parameters/common.yaml#/CSRF
-    responses:
-      '204':
-        description: Completed
-      '401':
-        $ref: ../responses.yaml#/E401
-      '403':
-        $ref: ../responses.yaml#/E403
-      '404':
-        $ref: ../responses.yaml#/E404
-      '409':
-        $ref: ../responses.yaml#/E409
-      '422':
-        $ref: ../responses.yaml#/E422
-      '412':
-        $ref: ../responses.yaml#/E412
-      '428':
-        $ref: ../responses.yaml#/E428
-      default:
-        $ref: ../responses.yaml#/default
 ideas-ideaId-competition:
   parameters:
   - name: ideaId
@@ -577,10 +413,10 @@ ideas-ideaId-competition:
     tags:
     - library
     operationId: createCompetitionEntry
-    summary: Create CompetitionEntry
+    summary: Add a competitor to this Idea
     x-agent-permissions-any-of:
     - write
-    description: Use an existing Alternative and store the evaluation for this Idea only.
+    description: Create a competitor with its details and assessment on this Idea only.
     parameters:
     - $ref: ../parameters/common.yaml#/Key
     - $ref: ../parameters/common.yaml#/CSRF
@@ -589,7 +425,7 @@ ideas-ideaId-competition:
       content:
         application/json:
           schema:
-            $ref: ../schemas/library.yaml#/LinkAlternative
+            $ref: ../schemas/library.yaml#/NewCompetition
     responses:
       '201':
         description: Created
@@ -627,7 +463,7 @@ ideas-ideaId-competition-id:
     tags:
     - library
     operationId: getCompetitionEntry
-    summary: Get CompetitionEntry
+    summary: Get a competitor
     x-agent-permissions-any-of:
     - read
     responses:
@@ -649,7 +485,7 @@ ideas-ideaId-competition-id:
     tags:
     - library
     operationId: updateCompetitionEntry
-    summary: Update CompetitionEntry
+    summary: Update a competitor
     x-agent-permissions-any-of:
     - write
     parameters:
@@ -688,10 +524,10 @@ ideas-ideaId-competition-id:
     tags:
     - library
     operationId: deleteCompetitionEntry
-    summary: Remove CompetitionEntry
+    summary: Remove a competitor
     x-agent-permissions-any-of:
     - permanent_delete
-    description: Remove this association only.
+    description: Remove this competitor from this Idea only.
     parameters:
     - $ref: ../parameters/common.yaml#/ConfirmPermanent
     - $ref: ../parameters/common.yaml#/Match

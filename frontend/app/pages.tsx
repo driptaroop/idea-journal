@@ -22,6 +22,10 @@ import { Spotlight } from "./spotlight";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   BookOpen,
+  BriefcaseBusiness,
+  GraduationCap,
+  Heart,
+  UsersRound,
   CodeXml,
   Link as Chain,
   ShieldAlert,
@@ -95,7 +99,53 @@ function Stage({ item }: { item: Summary }) {
     </span>
   );
 }
+const purposeIcons = {
+  business: BriefcaseBusiness,
+  community: UsersRound,
+  learning: GraduationCap,
+  personal: Heart,
+};
+
+function PurposeLabels({ values }: { values: Model["Purpose"][] }) {
+  return (
+    <ul className="idea-purposes" aria-label="Purpose">
+      {values.map((purpose) => {
+        const Icon = purposeIcons[purpose];
+        return (
+          <li key={purpose} className={purpose}>
+            <Icon aria-hidden="true" />
+            {purpose}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function IdeaTags({ tags }: { tags: Model["Tag"][] }) {
+  if (!tags.length) return null;
+  return (
+    <span className="idea-tags" role="list" aria-label="Tags">
+      {tags.map((tag) => (
+        <span
+          role="listitem"
+          key={tag.id}
+          className={"tag-chip " + tagTone(tag.name)}
+          style={
+            tag.color
+              ? { borderInlineStart: "4px solid " + tag.color }
+              : undefined
+          }
+        >
+          {tag.name}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export function Row({
+  tags,
   item,
   sort,
   activity = false,
@@ -104,6 +154,7 @@ export function Row({
 }: {
   item: Summary;
   sort?: Filters["sort"];
+  tags?: Model["Tag"][];
   activity?: boolean;
   recent?: boolean;
   choose?: (id: string) => void;
@@ -170,6 +221,7 @@ export function Row({
             <small>{item.monthlySearches.toLocaleString()} searches/mo</small>
           )}
         </div>
+        {tags && <IdeaTags tags={tags} />}
       </Link>
       {choose && (
         <Link
@@ -451,6 +503,7 @@ function Report({
       <Wrapper className="live-page">
         <Link to="/trash">Trash</Link>
         <h1>{item.title}</h1>
+        {!!item.purpose?.length && <PurposeLabels values={item.purpose} />}
         <p>Restore this idea to open and edit it.</p>
         <TrashAction idea={item} mode="restore" />
       </Wrapper>
@@ -600,24 +653,12 @@ function Report({
         {copy && <small role="status">{copy}</small>}
         {favorite.error && <p role="alert">{favorite.error.message}</p>}
         <h1>{item.title}</h1>
+        {!!item.purpose?.length && <PurposeLabels values={item.purpose} />}
         <div className="metadata">
           {item.priority && <span>{item.priority} priority</span>}
-          {item.purpose?.map((p) => (
-            <span key={p}>{p}</span>
-          ))}
-          {tags.data
-            ?.filter((t) => item.tagIds.includes(t.id))
-            .map((t) => (
-              <span
-                className={"tag-chip " + tagTone(t.name)}
-                style={
-                  t.color ? { borderLeft: "5px solid " + t.color } : undefined
-                }
-                key={t.id}
-              >
-                {t.name}
-              </span>
-            ))}
+          <IdeaTags
+            tags={tags.data?.filter((t) => item.tagIds.includes(t.id)) ?? []}
+          />
           {!preview && (
             <>
               <label>
@@ -758,7 +799,7 @@ function Report({
                   </h2>
                   {item.competition.map((c) => (
                     <p key={c.id}>
-                      <b>{c.alternative.name}</b> {c.alternative.description}
+                      <b>{c.name}</b> {c.description}
                     </p>
                   ))}
                 </section>
