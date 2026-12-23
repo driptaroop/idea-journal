@@ -54,11 +54,19 @@ func TestUpgradeLocalCompetitors(t *testing.T) {
 		t.Fatal("linked entry unexpectedly archived", err)
 	}
 	for j, entry := range ids {
-		var cached string
-		if err := c.db.QueryRow("SELECT response FROM requests WHERE key=?", ideas[j]).Scan(&cached); err != nil {
+		var stored, cached string
+		if err := c.db.QueryRow(`SELECT document, response FROM ideas
+			JOIN requests ON requests.key = ideas.id WHERE ideas.id = ?`, ideas[j]).Scan(&stored, &cached); err != nil {
 			t.Fatal(err)
 		}
-		for _, doc := range []string{cached, c.check(t, 200, "GET", paths[j], "")} {
+		for _, doc := range []string{stored, cached, c.check(t, 200, "GET", paths[j], "")} {
+			entries := decode[struct{ Competition []patch }](t, doc).Competition
+			if len(entries) != 1 {
+				t.Fatalf("expected one competitor after migration, got %d", len(entries))
+			}
+			if _, nested := entries[0]["alternative"]; nested {
+				t.Fatal("legacy competitor still nested after migration")
+			}
 			got := decode[api.Idea](t, doc).Competition[0]
 			if got.Id != entry || got.Revision != 2 || got.Name != "Binder" ||
 				value(got.Website, "") != "https://example.org" || value(got.Description, "") != "An existing tool" ||
@@ -69,6 +77,11 @@ func TestUpgradeLocalCompetitors(t *testing.T) {
 		}
 	}
 	c.check(t, 200, "PATCH", paths[0]+"/competition/"+ids[0].String(), `{"pricing":"Monthly"}`, "If-Match", `"2"`)
+	saved := decode[api.Idea](t, c.check(t, 200, "GET", paths[0], "")).Competition[0]
+	if saved.Name != "Binder" || value(saved.Website, "") != "https://example.org" ||
+		value(saved.Description, "") != "An existing tool" || value(saved.Pricing, "") != "Monthly" {
+		t.Fatalf("lost competitor details after saving: %+v", saved)
+	}
 	other := decode[api.Idea](t, c.check(t, 200, "GET", paths[1], ""))
 	if value(other.Competition[0].Pricing, "") != "Annual" {
 		t.Fatal("edit changed another Idea")

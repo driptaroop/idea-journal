@@ -6,10 +6,12 @@ import (
 	"encoding/json"
 )
 
+const legacyAlternativeKey = `"alternative"`
+
 // Old Ideas already hold the complete competitor snapshot. Keep the local
 // entry's ID, revision, sources and assessment, including for trashed Ideas.
 func localizeCompetition(data json.RawMessage) (json.RawMessage, error) {
-	if !bytes.Contains(data, []byte(`"alternative"`)) {
+	if !bytes.Contains(data, []byte(legacyAlternativeKey)) {
 		return data, nil
 	}
 	var doc patch
@@ -54,7 +56,7 @@ func migrateCompetitors(tx *sql.Tx) error {
 		return err
 	}
 	for _, target := range []struct{ table, field string }{{"ideas", "document"}, {"requests", "response"}} {
-		rows, err := tx.Query("SELECT rowid, " + target.field + " FROM " + target.table + " WHERE instr(" + target.field + ", '\"alternative\"') > 0 ORDER BY rowid")
+		rows, err := tx.Query("SELECT rowid, "+target.field+" FROM "+target.table+" WHERE instr("+target.field+", ?) > 0 ORDER BY rowid", legacyAlternativeKey)
 		if err != nil {
 			return err
 		}
