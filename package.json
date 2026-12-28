@@ -23,7 +23,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "fflate": "^0.8.4",
     "idb-keyval": "^6.3.0",
     "istanbul-lib-coverage": "^3.2.2",
@@ -42,7 +42,7 @@
     "swagger-ui-dist": "^5.36.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
-    "vite": "^8.4.5"
+    "vite": "^8.4.6"
   },
   "dependencies": {
     "motion": "^15.0.3"
